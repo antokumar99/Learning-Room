@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --bg: #edf1f5;
+  --surface: #ffffff;
+  --sunken: #f5f7fa;
+  --ink: #14202e;
+  --muted: #4d5c6c;
+  --line: #cfd8e1;
+  --marker: #ffd84a;
+  --marker-ink: #14202e;
+  --good: #0a6b4d;
+  --bad: #b03a00;
+  /* Bar states. Every state also has a text label, so colour is never the only cue. */
+  --bar-idle: #9aabbd;
+  --bar-compare: #0a66b5;
+  --bar-move: #cf4d00;
+  --bar-min: #8a3d8f;
+  --bar-ordered: #7cc4a8;
+  --bar-sorted: #0b7a57;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e161f;
+  --surface: #17222e;
+  --sunken: #111b25;
+  --ink: #e8eef5;
+  --muted: #a6b5c4;
+  --line: #304153;
+  --good: #5fd3a8;
+  --bad: #ff9d6b;
+  --bar-idle: #5f748b;
+  --bar-compare: #5aaaf2;
+  --bar-move: #ff8a4c;
+  --bar-min: #d694db;
+  --bar-ordered: #2c7a63;
+  --bar-sorted: #3cc796;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-marker: var(--marker);
+  --color-marker-ink: var(--marker-ink);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  line-height: 1.2;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid var(--bar-compare);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-line bg-surface px-4 font-semibold text-ink hover:border-ink disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-line;
+  }
+  .btn-primary {
+    @apply border-ink bg-ink text-surface hover:opacity-90;
+  }
+  .panel {
+    @apply rounded-lg border border-line bg-surface;
+  }
+  .field {
+    @apply min-h-11 w-full rounded-md border border-muted bg-surface px-3 text-ink;
+  }
+  .link {
+    @apply font-semibold underline decoration-2 underline-offset-4 hover:decoration-4;
+  }
+}
+
+.stage-item {
+  transition: left var(--move-ms, 250ms) ease-in-out, top var(--move-ms, 250ms) ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-item {
+    transition: none;
+  }
+}
