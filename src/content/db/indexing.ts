@@ -1,0 +1,361 @@
+import type { Lesson } from "@/types/lesson";
+import type { Question } from "@/types/question";
+import { bank } from "../question-bank";
+
+export const DSC = (place: string) => `A. Silberschatz, H. F. Korth and S. Sudarshan, Database System Concepts, 7th ed., McGraw-Hill, 2020, ${place}.`;
+
+const facts = (pages: string, needs: string, best: string) =>
+  [
+    ["Pages read", pages],
+    ["Needs an index", needs],
+    ["Best for", best],
+  ] as const;
+
+export const INDEXING_LESSON: Lesson = {
+  topicId: "indexing",
+  subjectId: "db",
+  title: "Indexes and B+ trees",
+  description: "How a database finds one row among millions without reading them all.",
+  objectives: [
+    "Count page reads with and without an index",
+    "Trace a search in a B+ tree",
+    "Insert a key and split full pages",
+    "Explain why linked leaves make range queries fast",
+  ],
+  prerequisites: ["Binary search trees", "What a table and a row are"],
+  visualization: "structure",
+  requiredAccuracy: 0.7,
+  variants: [
+    {
+      id: "table-scan",
+      title: "Table scan",
+      idea: "Without an index, read the table page by page until the row turns up.",
+      theory: [
+        "A database keeps its tables on disk, in blocks called pages. It always reads a whole page, even if it needs only one row. Reading a page takes far longer than looking through it, so the cost of a query is counted in pages.",
+        "If nothing says where a row is, every page has to be checked. On average that is half of the table, and all of it if the row does not exist.",
+        "That is not always bad. For a small table, or a query that needs most of the rows, a scan is the best plan.",
+      ],
+      example: {
+        input: "1,000,000 rows, 100 to a page",
+        steps: ["The table has 10,000 pages.", "Finding one row takes about 5,000 page reads on average.", "Finding out that a row does not exist takes all 10,000."],
+      },
+      facts: facts("Up to all", "No", "Small tables, or most of the rows"),
+      commonMistakes: [
+        "Counting rows instead of pages.",
+        "Thinking that a scan is always a mistake.",
+        "Forgetting that a missing row costs the most.",
+      ],
+      summary: "Simple and always possible, but the cost grows with the table.",
+      references: [DSC("chapter 15")],
+    },
+    {
+      id: "btree-search",
+      title: "B+ tree search",
+      idea: "Each page points to the next, and each step leaves only a small part of the table.",
+      theory: [
+        "An index is a second, smaller structure that is kept in order. For each key it says where the row is. Most databases use a B+ tree.",
+        "Every node of the tree fills one page. The upper pages hold only separators, which show the way. All keys, with the places of their rows, are in the leaves. Every leaf is at the same depth.",
+        "A search reads one page on each level. Keys below the first separator are behind the first link, and so on. A key equal to a separator is on its right.",
+        "Real pages hold hundreds of keys, so the tree is very flat. With 200 links on each page, three levels lead to 8 million keys. In the simulation a page holds only 3 keys, so that you can see what happens.",
+      ],
+      example: {
+        input: "root 30 and 50, leaves [10, 20] [30, 40] [50, 60], looking for 40",
+        steps: ["40 is at least 30 but below 50, so follow the middle link.", "The leaf holds 30 and 40. Found.", "Two pages were read, plus one more for the row itself."],
+      },
+      facts: facts("One on each level", "Yes", "Finding single rows"),
+      commonMistakes: [
+        "Going left when the key equals a separator.",
+        "Stopping at a separator. The upper pages do not know where the row is.",
+        "Leaving out the page read for the row itself when an exercise asks for it.",
+      ],
+      summary: "A few page reads, however large the table is.",
+      references: [DSC("section 14.3")],
+    },
+    {
+      id: "btree-insert",
+      title: "B+ tree insertion",
+      idea: "Put the key in its leaf. If the page is too full, split it and tell the page above.",
+      theory: [
+        "First go down to the leaf where the key belongs. If there is room, it is written there, and nothing else changes.",
+        "If the page is full, it splits into two. The first key of the new right-hand page is copied into the page above, as a separator. It also stays in the leaf, because the leaves must hold every key.",
+        "The page above may now be too full as well. Then it splits too, but there the middle key moves up instead of being copied. This can go on up to the root. If the root splits, a new root is made, and the whole tree becomes one level higher.",
+        "So the tree grows at the top, never at the bottom. That is why all leaves stay at the same depth, and the tree can never turn into a chain.",
+        "Each insertion has to update every index on the table. Indexes make reading faster and writing slower.",
+      ],
+      example: {
+        input: "one leaf with 10, 20 and 30, inserting 40, with at most 3 keys on a page",
+        steps: ["The page would hold 10, 20, 30 and 40, which is too many.", "It splits into [10, 20] and [30, 40].", "30 is copied into a new root."],
+      },
+      facts: facts("One on each level", "Yes", "Keeping the index in order"),
+      commonMistakes: [
+        "Removing the copied key from the leaf. Only in the upper pages does the key move.",
+        "Sending up the new key instead of the middle one.",
+        "Adding a new level below a leaf.",
+      ],
+      summary: "Full pages split and pass a key up. The tree stays balanced by itself.",
+      references: [DSC("section 14.3")],
+    },
+    {
+      id: "btree-range",
+      title: "Range query",
+      idea: "Find the start once, then walk along the leaves.",
+      theory: [
+        "Many queries ask for a range, such as all orders from March. The keys are sorted in the leaves, so everything in the range is side by side.",
+        "Each leaf has a link to the next one. The search goes down the tree only once, to the start of the range. Then it follows the links until it meets a key past the end.",
+        "This is where a B+ tree is better than a hash index. Hashing finds a single key quickly, but it scatters neighbours, so a range would need one lookup for every possible value.",
+        "The same order also helps with sorting. A query that wants its result in order of the key can read the leaves from left to right.",
+      ],
+      example: {
+        input: "leaves [10, 20] [30, 40] [50, 60], range 15 to 35",
+        steps: ["Go down to the leaf for 15, which is [10, 20]. 20 is in the range.", "Follow the link to [30, 40]. 30 is in the range.", "40 is past the end, so stop. The result is 20, 30."],
+      },
+      facts: facts("One on each level, then the leaves in the range", "Yes", "Ranges and sorted results"),
+      commonMistakes: [
+        "Starting at the root again for each key in the range.",
+        "Stopping when the start value itself is not in the index.",
+        "Expecting a hash index to do the same.",
+      ],
+      summary: "One way down, then along the leaves.",
+      references: [DSC("section 14.3")],
+    },
+  ],
+};
+
+const RULES = "Each page holds at most 3 keys, and a page with 4 splits into two and two.";
+
+export const INDEXING_QUESTIONS: readonly Question[] = [
+  ...bank("indexing", "table-scan", [
+    {
+      id: "scan-worst",
+      type: "numeric",
+      difficulty: "easy",
+      text: "A table has 1,000 rows, and 4 rows fit on a page. How many pages does a table scan read if the row does not exist?",
+      correct: 250,
+      hints: ["How many pages does the table have?"],
+      explanation: "1,000 ÷ 4 = 250 pages, and all of them have to be checked.",
+      mistakes: [
+        { answer: 1000, why: "That is the number of rows. The disk is read a page at a time." },
+        { answer: 125, why: "That is about the average for a row that exists. To be sure that there is none, every page has to be read." },
+      ],
+    },
+    {
+      id: "scan-pages",
+      type: "numeric",
+      difficulty: "easy",
+      text: "A table stores rows 42, 7, 19, 63, 88, 5, 31, 50, 12, 77 in that order. 4 rows fit on a page. How many pages are read to find row 31?",
+      correct: 2,
+      hints: ["The first page holds 42, 7, 19 and 63."],
+      explanation: "31 is the third row on the second page.",
+      mistakes: [
+        { answer: 7, why: "That is how many rows are looked at. They are on two pages." },
+        { answer: 3, why: "The scan stops as soon as the row is found." },
+      ],
+    },
+    {
+      id: "scan-unit",
+      type: "mcq",
+      difficulty: "medium",
+      text: "Why is the cost of a query counted in pages and not in rows?",
+      options: [
+        { id: "a", text: "Rows have different sizes" },
+        { id: "b", text: "Reading a page from disk takes far longer than looking through it" },
+        { id: "c", text: "A page always holds exactly one row" },
+        { id: "d", text: "The database does not know how many rows there are" },
+      ],
+      correct: "b",
+      hints: ["Which part of the work takes the most time?"],
+      explanation: "Once a page is in memory, looking at 1 row or at 100 makes little difference.",
+      mistakes: [
+        { answer: "a", why: "They may, but that is not the reason. The time goes into reading from disk." },
+        { answer: "c", why: "A page usually holds many rows. That is why it matters which one you count." },
+        { answer: "d", why: "It does keep such figures. They are just not what takes time." },
+      ],
+    },
+    {
+      id: "scan-good",
+      type: "boolean",
+      difficulty: "medium",
+      text: "If a query needs almost every row of a table, a table scan can be faster than using an index.",
+      correct: true,
+      hints: ["How often would the same page be read when going through the index?"],
+      explanation: "The scan reads each page once. Through an index, every row can cost a page read of its own.",
+      mistakes: [{ answer: false, why: "An index pays off when few rows are needed. For nearly all of them, it only adds extra reads." }],
+    },
+  ]),
+  ...bank("indexing", "btree-search", [
+    {
+      id: "btree-link",
+      type: "numeric",
+      difficulty: "medium",
+      text: "The root of a B+ tree holds the keys 30 and 60. Its three links are numbered 1, 2 and 3 from left to right. Which link does a search for 60 follow?",
+      correct: 3,
+      hints: ["A key equal to a separator is on its right."],
+      explanation: "Link 1 is for keys below 30, link 2 for keys from 30 to below 60, and link 3 for 60 and above.",
+      mistakes: [
+        { answer: 2, why: "Link 2 stops just before 60. A key equal to the separator is on its right." },
+        { answer: 1, why: "Link 1 is for keys below 30." },
+      ],
+    },
+    {
+      id: "btree-levels",
+      type: "numeric",
+      difficulty: "easy",
+      text: "A B+ tree has 3 levels, counting the root and the leaves. How many index pages does a search read?",
+      correct: 3,
+      hints: ["One page is read on each level."],
+      explanation: "The root, one page on the middle level, and one leaf.",
+      mistakes: [
+        { answer: 2, why: "Count the root as well." },
+        { answer: 4, why: "That would include the page with the row. The question asks for index pages." },
+      ],
+    },
+    {
+      id: "btree-depth",
+      type: "boolean",
+      difficulty: "easy",
+      text: "In a B+ tree, all leaves are at the same depth.",
+      correct: true,
+      hints: ["Where does the tree grow?"],
+      explanation: "New levels are only ever added at the root, so every path gets longer at the same time.",
+      mistakes: [{ answer: false, why: "That can happen in a plain binary search tree. A B+ tree grows only at the root." }],
+    },
+    {
+      id: "btree-wide",
+      type: "mcq",
+      difficulty: "medium",
+      text: "Why does a B+ tree store many keys on each page instead of one?",
+      options: [
+        { id: "a", text: "To make the keys easier to sort" },
+        { id: "b", text: "To save disk space" },
+        { id: "c", text: "Because keys have to be numbers" },
+        { id: "d", text: "So that the tree is flat and few pages have to be read" },
+      ],
+      correct: "d",
+      hints: ["What decides how many pages a search reads?"],
+      explanation: "A page is read as a whole anyway. The more links it holds, the fewer levels are needed.",
+      mistakes: [
+        { answer: "a", why: "The order would be the same with one key per page." },
+        { answer: "b", why: "It hardly matters here. The aim is to have fewer page reads." },
+        { answer: "c", why: "Keys can be text or dates as well. Anything that can be ordered works." },
+      ],
+    },
+  ]),
+  ...bank("indexing", "btree-insert", [
+    {
+      id: "btree-copy-up",
+      type: "numeric",
+      difficulty: "medium",
+      text: `A leaf of a B+ tree holds 10, 20 and 30. 25 is inserted. ${RULES} Which key is copied into the page above?`,
+      correct: 25,
+      hints: ["In order, the keys are 10, 20, 25, 30.", "The first key of the new right-hand page goes up."],
+      explanation: "The leaf splits into [10, 20] and [25, 30]. 25 separates them.",
+      mistakes: [
+        { answer: 20, why: "20 is the last key of the left page. The first key of the right page is the separator." },
+        { answer: 30, why: "The page splits in the middle, so the right page starts with 25." },
+      ],
+    },
+    {
+      id: "btree-leaves",
+      type: "numeric",
+      difficulty: "hard",
+      text: `The keys 10, 20, 30, 40, 50 and 60 are added to an empty B+ tree in that order. ${RULES} How many leaves does the tree have at the end?`,
+      correct: 3,
+      hints: ["The first split happens when 40 is added.", "The right leaf then holds 30 and 40. When does it split?"],
+      explanation: "40 causes a split into [10, 20] and [30, 40]. 60 causes another one, giving [10, 20], [30, 40] and [50, 60].",
+      mistakes: [
+        { answer: 2, why: "With 60, the right leaf would hold 30, 40, 50 and 60, so it splits as well." },
+        { answer: 4, why: "The root is not a leaf." },
+        { answer: 6, why: "A leaf holds several keys." },
+      ],
+    },
+    {
+      id: "btree-grow",
+      type: "mcq",
+      difficulty: "easy",
+      text: "When does a B+ tree become one level higher?",
+      options: [
+        { id: "a", text: "After every insertion" },
+        { id: "b", text: "When any leaf splits" },
+        { id: "c", text: "When the root splits" },
+        { id: "d", text: "When a key is larger than all others" },
+      ],
+      correct: "c",
+      hints: ["Which page has nothing above it?"],
+      explanation: "The root has no page above it that could take the key, so a new root is made.",
+      mistakes: [
+        { answer: "a", why: "Most insertions simply fill a free place in a leaf." },
+        { answer: "b", why: "Usually the page above has room for one more key." },
+        { answer: "d", why: "The size of the key only decides which leaf it goes to." },
+      ],
+    },
+    {
+      id: "btree-write-cost",
+      type: "boolean",
+      difficulty: "easy",
+      text: "Adding more indexes to a table makes inserting rows slower.",
+      correct: true,
+      hints: ["What has to happen to each index when a row is added?"],
+      explanation: "Every index has to be updated too, so each one adds page reads and writes.",
+      mistakes: [{ answer: false, why: "Indexes speed up reading. For each new row, all of them have to be updated." }],
+    },
+  ]),
+  ...bank("indexing", "btree-range", [
+    {
+      id: "range-result",
+      type: "sequence",
+      asks: "steps",
+      difficulty: "easy",
+      text: "The leaves of a B+ tree are [10, 20] [30, 40] [50, 60]. Which keys does a range query from 15 to 45 return, in order?",
+      correct: [20, 30, 40],
+      hints: ["Start with the first key that is at least 15."],
+      explanation: "20, 30 and 40 are in the range. 50 is past the end, so the query stops there.",
+      mistakes: [
+        { answer: [10, 20, 30, 40], why: "10 is on the first leaf, but it is below 15." },
+        { answer: [30, 40], why: "15 itself is not in the index, but 20 is in the range too." },
+      ],
+    },
+    {
+      id: "range-leaves",
+      type: "numeric",
+      difficulty: "medium",
+      text: "The leaves of a B+ tree are [10, 20] [30, 40] [50, 60]. How many leaves does a range query from 15 to 35 read?",
+      correct: 2,
+      hints: ["The query stops at the first key past the end."],
+      explanation: "The first leaf holds 20. The second holds 30, and also 40, which is past the end.",
+      mistakes: [
+        { answer: 3, why: "40 is already past 35, so the third leaf is not needed." },
+        { answer: 1, why: "30 is in the range too, and it is on the second leaf." },
+      ],
+    },
+    {
+      id: "range-links",
+      type: "mcq",
+      difficulty: "easy",
+      text: "What are the links between the leaves for?",
+      options: [
+        { id: "a", text: "To get to the next keys without going back up the tree" },
+        { id: "b", text: "To keep a spare copy of the data" },
+        { id: "c", text: "To find a single key faster" },
+        { id: "d", text: "To show which leaf was added last" },
+      ],
+      correct: "a",
+      hints: ["What comes after the last key of a leaf?"],
+      explanation: "In a range query, only the start has to be searched for. The rest is a walk along the leaves.",
+      mistakes: [
+        { answer: "b", why: "A link only says where the next leaf is. It holds no data." },
+        { answer: "c", why: "A single key is found on the way down. The links are not needed for that." },
+        { answer: "d", why: "They follow the order of the keys, not the order of adding." },
+      ],
+    },
+    {
+      id: "range-hash",
+      type: "boolean",
+      difficulty: "medium",
+      text: "A hash index is a good choice for queries that ask for a range of values.",
+      correct: false,
+      hints: ["Where do 41 and 42 end up when they are hashed?"],
+      explanation: "Hashing scatters neighbouring values, so there is no way to walk from one to the next.",
+      mistakes: [{ answer: true, why: "It finds single values quickly, but neighbouring values are in unrelated places." }],
+    },
+  ]),
+];
