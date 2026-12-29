@@ -4,10 +4,12 @@
 
 :root {
   color-scheme: light;
-  --bg: #edf1f5;
+  --bg: #f3f5f8;
   --surface: #ffffff;
   --sunken: #f5f7fa;
   --ink: #14202e;
+  --header: #17304f;
+  --header-ink: #ffffff;
   --muted: #4d5c6c;
   --line: #cfd8e1;
   --marker: #ffd84a;
@@ -29,6 +31,8 @@
   --surface: #17222e;
   --sunken: #111b25;
   --ink: #e8eef5;
+  --header: #0a1521;
+  --header-ink: #e8eef5;
   --muted: #a6b5c4;
   --line: #304153;
   --good: #5fd3a8;
@@ -53,6 +57,7 @@
   --color-good: var(--good);
   --color-bad: var(--bad);
   --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-serif: var(--font-stix), Georgia, serif;
   --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
 }
 
@@ -64,6 +69,7 @@ body {
 }
 
 h1, h2, h3 {
+  font-family: var(--font-serif);
   line-height: 1.2;
   font-weight: 700;
   text-wrap: balance;
@@ -72,6 +78,15 @@ h1, h2, h3 {
 :focus-visible {
   outline: 3px solid var(--bar-compare);
   outline-offset: 2px;
+}
+
+.site-header {
+  background: var(--header);
+  color: var(--header-ink);
+  border-bottom: 1px solid var(--line);
+}
+.site-header :focus-visible {
+  outline-color: var(--marker);
 }
 
 @layer components {
@@ -96,8 +111,29 @@ h1, h2, h3 {
   transition: left var(--move-ms, 250ms) ease-in-out, top var(--move-ms, 250ms) ease-in-out;
 }
 
+.scene-node {
+  transition: transform var(--move-ms, 250ms) ease-in-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .stage-item {
+  .stage-item,
+  .scene-node {
     transition: none;
+  }
+}
+
+/* Paper is always light, whichever theme is on screen. */
+@media print {
+  :root,
+  [data-theme="dark"] {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --sunken: #ffffff;
+    --ink: #000000;
+    --muted: #444444;
+    --line: #999999;
+    --good: #0a6b4d;
+    --bad: #b03a00;
   }
 }

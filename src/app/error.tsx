@@ -1,6 +1,11 @@
 "use client";
 
-export default function ErrorPage({ reset }: { reset: () => void }) {
+import { useEffect } from "react";
+import { reportError } from "@/lib/report-error";
+
+export default function ErrorPage({ error, reset }: { error: Error; reset: () => void }) {
+  useEffect(() => reportError(error), [error]);
+
   return (
     <div role="alert">
       <h1 className="text-3xl">This page stopped working</h1>

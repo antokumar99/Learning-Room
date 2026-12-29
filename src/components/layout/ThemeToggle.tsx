@@ -15,7 +15,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className="btn px-3 text-sm"
+      className="min-h-11 cursor-pointer rounded-md border border-current px-3 text-sm font-semibold hover:opacity-80"
       onClick={() => {
         document.documentElement.dataset.theme = next;
         try {
