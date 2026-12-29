@@ -12,7 +12,8 @@
     "test:e2e": "playwright test",
     "db": "node scripts/db.mjs",
     "db:install": "node scripts/db-install.mjs",
-    "db:check": "node scripts/db-check.mjs"
+    "db:check": "node scripts/db-check.mjs",
+    "admin": "node scripts/admin.mjs"
   },
   "dependencies": {
     "better-auth": "1.7",

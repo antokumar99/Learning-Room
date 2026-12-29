@@ -18,6 +18,10 @@ export function explainAuthError(error: { status: number; code?: string | undefi
       return `Use at most ${MAX_PASSWORD} characters for the password.`;
     case "INVALID_TOKEN":
       return "This link has expired or has already been used. Ask for a new one.";
+    case "ACCOUNT_SUSPENDED":
+      return "This account is suspended. Contact your course administrator.";
+    case "INVALID_PASSWORD":
+      return "The current password is not right.";
     case "RESET_PASSWORD_DISABLED":
       return "This server cannot send email yet, so passwords cannot be reset.";
   }

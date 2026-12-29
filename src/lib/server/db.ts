@@ -1,5 +1,5 @@
 import "server-only";
-import { MongoClient, type Db } from "mongodb";
+import { MongoClient, ObjectId, type Db } from "mongodb";
 
 /** Accounts need configuration that has not been provided. Guests are unaffected. */
 export class NotConfiguredError extends Error {}
@@ -8,6 +8,59 @@ export function requireEnv(name: string): string {
   const value = process.env[name];
   if (!value) throw new NotConfiguredError(`${name} is not set. See .env.example.`);
   return value;
+}
+
+/** Better Auth stores ids as ObjectIds. The app's own collections use the same id as a string. */
+export interface UserDoc {
+  _id: ObjectId;
+  name: string;
+  email: string;
+  createdAt: Date;
+  role?: string | null;
+  suspended?: boolean | null;
+}
+
+export const userKey = (id: string) => (ObjectId.isValid(id) ? new ObjectId(id) : new ObjectId());
+
+export interface AnnouncementDoc {
+  _id: string;
+  title: string;
+  body: string;
+  createdAt: Date;
+}
+
+export interface AssignmentDoc {
+  _id: string;
+  topicId: string;
+  /** Null for the whole topic. */
+  variantId: string | null;
+  instructions: string;
+  /** ISO time in UTC. */
+  dueAt: string;
+  createdAt: Date;
+}
+
+export interface ReportDoc {
+  _id: string;
+  kind: "feedback" | "error";
+  message: string;
+  path: string;
+  count: number;
+  resolved: boolean;
+  /** Only for feedback from someone who was signed in. */
+  userId: string | null;
+  firstAt: Date;
+  lastAt: Date;
+  expiresAt: Date;
+}
+
+/** One change made by an administrator. Names are copied in, so the record outlives the accounts. */
+export interface AuditDoc {
+  at: Date;
+  adminId: string;
+  adminName: string;
+  action: string;
+  target: string;
 }
 
 export interface AttemptDoc {
@@ -77,6 +130,9 @@ export const getDb = async (): Promise<Db> => (await getClient()).db();
 async function createIndexes(db: Db) {
   await Promise.all([
     db.collection("attempts").createIndex({ userId: 1, at: -1 }),
+    db.collection("attempts").createIndex({ at: -1 }),
+    db.collection("reports").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+    db.collection("audit_log").createIndex({ at: -1 }),
     db.collection("rate_limits").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     // Better Auth creates its own lookup and uniqueness indexes. These only clear out expired records.
     // Do not index the same fields here: MongoDB refuses a second index with a different name.

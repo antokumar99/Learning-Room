@@ -2,12 +2,14 @@ import "server-only";
 import type { MongoClient } from "mongodb";
 import { after } from "next/server";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { MAX_PASSWORD, MIN_PASSWORD } from "@/lib/auth-errors";
-import { getClient, requireEnv } from "./db";
+import { getClient, requireEnv, userKey, type UserDoc } from "./db";
 import { getMailer } from "./email";
 import { withinLimit } from "./rate-limit";
 
+export const ADMIN_ROLE = "admin";
 const HOUR_MS = 3_600_000;
 const RESET_EMAILS_PER_HOUR = 3;
 
@@ -66,6 +68,23 @@ function createAuth(client: MongoClient) {
         await db.collection("verification").deleteMany({ value: user.id });
       },
     },
+    user: {
+      // `input: false` means nobody can set these through sign-up or a profile update.
+      additionalFields: {
+        role: { type: "string", required: false, input: false },
+        suspended: { type: "boolean", required: false, input: false },
+      },
+    },
+    databaseHooks: {
+      session: {
+        create: {
+          before: async (session) => {
+            const user = await db.collection<UserDoc>("user").findOne({ _id: userKey(session.userId) });
+            if (user?.suspended) throw new APIError("FORBIDDEN", { code: "ACCOUNT_SUSPENDED", message: "This account is suspended." });
+          },
+        },
+      },
+    },
     verification: { storeIdentifier: "hashed" },
     // Sending in the background also hides, by timing, whether an account exists.
     advanced: { backgroundTasks: { handler: inBackground } },
@@ -74,6 +93,8 @@ function createAuth(client: MongoClient) {
       storage: "database",
       // Counted per IP address. High enough for a class signing in from one campus network.
       customRules: {
+        // Asked on every page load, so a class on one network would reach the general limit.
+        "/get-session": false,
         "/sign-in/email": { window: 60, max: 30 },
         "/sign-up/email": { window: 60, max: 30 },
         "/request-password-reset": { window: 60, max: 10 },
@@ -92,7 +113,17 @@ export async function getAuth() {
   return current.auth;
 }
 
-export async function getUserId(request: Request): Promise<string | null> {
-  const session = await (await getAuth()).api.getSession({ headers: request.headers });
-  return session?.user.id ?? null;
+export interface CurrentUser {
+  id: string;
+  name: string;
+  email: string;
+  isAdmin: boolean;
+}
+
+/** Who is signed in. Read from the database every time, so a removed role or a suspension applies at once. */
+export async function getCurrentUser(headers: Headers): Promise<CurrentUser | null> {
+  const session = await (await getAuth()).api.getSession({ headers });
+  if (!session || session.user.suspended) return null;
+  const { id, name, email, role } = session.user;
+  return { id, name, email, isAdmin: role === ADMIN_ROLE };
 }
