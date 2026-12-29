@@ -10,7 +10,7 @@ import { MARKS, type Question } from "@/types/question";
 const INPUT_HELP = {
   numeric: "Enter a number.",
   text: "Enter a word or short phrase.",
-  sequence: "Enter the values in order, separated by commas.",
+  sequence: "Enter the numbers in order, separated by commas.",
 } as const;
 
 interface Props {

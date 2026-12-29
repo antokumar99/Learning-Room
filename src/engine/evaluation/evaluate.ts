@@ -62,13 +62,20 @@ export function evaluate(question: Question, raw: string): Evaluation {
       const list = tokens.map(Number);
       const expected = question.correct;
       if (sameList(list, expected)) return correct;
+      const known = why((a) => Array.isArray(a) && sameList(a, list));
+      if (question.asks === "steps") {
+        if (known) return incorrect(known);
+        const wrong = expected.findIndex((v, i) => v !== list[i]);
+        if (wrong === -1) return incorrect("Your list starts correctly, but it goes on for too long. When does the algorithm stop?");
+        if (wrong === list.length) return incorrect("Your list is correct so far, but the algorithm has not stopped yet.");
+        return incorrect(`Check number ${wrong + 1} in your list. That is where it first goes wrong.`);
+      }
       if (list.length !== expected.length) {
         return incorrect(`You entered ${list.length} values, but the array has ${expected.length}.`);
       }
       if (!sameList(ascending(list), ascending(expected))) {
         return incorrect("Your answer does not contain the same values as the array. Sorting only moves values.");
       }
-      const known = why((a) => Array.isArray(a) && sameList(a, list));
       if (known) return incorrect(known);
       return incorrect(`Check index ${list.findIndex((v, i) => v !== expected[i])}. That is the first value out of place.`);
     }

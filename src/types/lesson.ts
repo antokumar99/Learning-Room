@@ -5,7 +5,7 @@ export interface LessonVariant {
   idea: string;
   theory: readonly string[];
   example: { input: readonly number[]; steps: readonly string[] };
-  complexity: { best: string; average: string; worst: string; memory: string; stable: boolean };
+  complexity: { best: string; average: string; worst: string; memory: string; /** Only for sorting. */ stable?: boolean };
   commonMistakes: readonly string[];
   summary: string;
 }
@@ -17,7 +17,7 @@ export interface Lesson {
   description: string;
   objectives: readonly string[];
   prerequisites: readonly string[];
-  visualization: "sorting";
+  visualization: "sorting" | "searching";
   variants: readonly LessonVariant[];
   /** Share of a variant's bank questions that need a correct latest attempt. */
   requiredAccuracy: number;

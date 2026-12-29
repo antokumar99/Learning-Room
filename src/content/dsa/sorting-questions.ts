@@ -1,17 +1,9 @@
-import { questionSchema, type Question, type QuestionInput } from "@/types/question";
+import type { Question } from "@/types/question";
+import { bank } from "../question-bank";
 
-type Draft = QuestionInput extends infer Q
-  ? Q extends QuestionInput
-    ? Omit<Q, "topicId" | "variantId" | "source" | "status">
-    : never
-  : never;
-
-const bank = (variantId: string, drafts: Draft[]): Question[] =>
-  drafts.map((d) => questionSchema.parse({ ...d, topicId: "sorting", variantId, source: "bank", status: "verified" }));
-
-/** Numeric and tracing answers are checked against the simulation engine in questions.test.ts. */
+/** Numeric and tracing answers are checked against the simulation engine in evaluation.test.ts. */
 export const SORTING_QUESTIONS: readonly Question[] = [
-  ...bank("bubble", [
+  ...bank("sorting", "bubble", [
     {
       id: "bubble-first-pass",
       type: "mcq",
@@ -84,7 +76,7 @@ export const SORTING_QUESTIONS: readonly Question[] = [
       ],
     },
   ]),
-  ...bank("selection", [
+  ...bank("sorting", "selection", [
     {
       id: "selection-pass",
       type: "mcq",
@@ -164,7 +156,7 @@ export const SORTING_QUESTIONS: readonly Question[] = [
       ],
     },
   ]),
-  ...bank("insertion", [
+  ...bank("sorting", "insertion", [
     {
       id: "insertion-key",
       type: "text",
@@ -235,7 +227,7 @@ export const SORTING_QUESTIONS: readonly Question[] = [
       ],
     },
   ]),
-  ...bank("merge", [
+  ...bank("sorting", "merge", [
     {
       id: "merge-technique",
       type: "text",

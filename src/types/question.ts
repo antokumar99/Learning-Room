@@ -28,7 +28,13 @@ export const questionSchema = z.discriminatedUnion("type", [
   z.object({ ...base, type: z.literal("boolean"), correct: z.boolean() }),
   z.object({ ...base, type: z.literal("numeric"), correct: z.number(), tolerance: z.number().min(0).default(0) }),
   z.object({ ...base, type: z.literal("text"), accepted: z.array(z.string().min(1)).min(1) }),
-  z.object({ ...base, type: z.literal("sequence"), correct: z.array(z.number()).min(1) }),
+  z.object({
+    ...base,
+    type: z.literal("sequence"),
+    correct: z.array(z.number()).min(1),
+    /** `arrangement`: the same values in a new order. `steps`: a list whose length is part of the answer. */
+    asks: z.enum(["arrangement", "steps"]).default("arrangement"),
+  }),
 ]);
 
 export type Question = z.infer<typeof questionSchema>;
