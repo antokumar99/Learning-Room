@@ -14,6 +14,7 @@ export function ReviewPanel({ lesson, variant, statuses, onOpen }: Props) {
   const mine = attempts.filter((a) => a.topicId === lesson.topicId && a.variantId === variant.id);
   // Only questions whose latest attempt is still wrong.
   const wrong = [...new Map(mine.map((a) => [a.questionId, a])).values()].filter((a) => !a.correct);
+  const showStable = lesson.variants.some((v) => v.complexity.stable !== undefined);
   const next = recommend(statuses, lesson.requiredAccuracy);
 
   return (
@@ -49,17 +50,17 @@ export function ReviewPanel({ lesson, variant, statuses, onOpen }: Props) {
             <span className="text-muted">{next.reason}</span>
           </div>
         ) : (
-          <p className="mt-2">You have completed all four algorithms.</p>
+          <p className="mt-2">You have completed this topic.</p>
         )}
       </section>
 
       <section>
-        <h3 className="text-xl">The four side by side</h3>
+        <h3 className="text-xl">Side by side</h3>
         <div className="panel mt-3 overflow-x-auto">
           <table className="w-full min-w-[36rem] text-left">
             <thead className="bg-sunken">
               <tr>
-                {["Algorithm", "Best", "Average", "Worst", "Memory", "Stable"].map((h) => (
+                {["Algorithm", "Best", "Average", "Worst", "Memory", ...(showStable ? ["Stable"] : [])].map((h) => (
                   <th key={h} scope="col" className="px-4 py-2">
                     {h}
                   </th>
@@ -72,7 +73,7 @@ export function ReviewPanel({ lesson, variant, statuses, onOpen }: Props) {
                   <th scope="row" className="px-4 py-2">
                     {v.title}
                   </th>
-                  {[v.complexity.best, v.complexity.average, v.complexity.worst, v.complexity.memory, v.complexity.stable ? "Yes" : "No"].map((x, i) => (
+                  {[v.complexity.best, v.complexity.average, v.complexity.worst, v.complexity.memory, ...(showStable ? [v.complexity.stable ? "Yes" : "No"] : [])].map((x, i) => (
                     <td key={i} className="whitespace-nowrap px-4 py-2 font-mono">
                       {x}
                     </td>

@@ -16,8 +16,8 @@ export default function HomePage() {
             <Link href="/subjects/dsa/sorting" className="btn btn-primary">
               Open the sorting room
             </Link>
-            <Link href="/subjects" className="btn">
-              Browse subjects
+            <Link href="/subjects/dsa/searching" className="btn">
+              Open the search room
             </Link>
           </div>
         </div>

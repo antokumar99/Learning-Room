@@ -1,6 +1,6 @@
 import "server-only";
 import type { Db } from "mongodb";
-import { SORTING_LESSON } from "@/content/dsa/sorting";
+import { LESSONS } from "@/content/catalogue";
 import { findQuestion } from "@/content/lookup";
 import { evaluate, rawFromSubmitted } from "@/engine/evaluation/evaluate";
 import type { SyncRequest } from "@/lib/api/sync";
@@ -10,7 +10,7 @@ import type { AttemptDoc, ProgressDoc } from "./db";
 
 const MAX_ATTEMPTS_RETURNED = 2000;
 
-const KNOWN_VARIANTS = new Set([SORTING_LESSON].flatMap((l) => l.variants.map((v) => variantKey(l.topicId, v.id))));
+const KNOWN_VARIANTS = new Set(LESSONS.flatMap((l) => l.variants.map((v) => variantKey(l.topicId, v.id))));
 
 export async function readProgress(db: Db, userId: string): Promise<Progress> {
   const [stages, attempts] = await Promise.all([

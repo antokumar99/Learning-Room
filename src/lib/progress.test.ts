@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { SORTING_LESSON } from "@/content/dsa/sorting";
 import { SORTING_QUESTIONS } from "@/content/dsa/sorting-questions";
-import { EMPTY_PROGRESS, addAttempt, lessonStatus, markStage, mergeProgress, recommend, type Progress } from "./progress";
+import { SEARCHING_LESSON } from "@/content/dsa/searching";
+import { SEARCHING_QUESTIONS } from "@/content/dsa/searching-questions";
+import { EMPTY_PROGRESS, addAttempt, lessonStatus, markStage, mergeProgress, recommend, recommendAcross, type Progress } from "./progress";
 
 const at = "2026-01-01T00:00:00.000Z";
 const answer = (p: Progress, questionId: string, correct: boolean) =>
@@ -60,5 +62,26 @@ describe("progress", () => {
     for (const v of SORTING_LESSON.variants) p = markStage(markStage(p, "read", `sorting/${v.id}`, at), "explored", `sorting/${v.id}`, at);
     for (const q of SORTING_QUESTIONS) p = answer(p, q.id, true);
     expect(next(p)).toBeNull();
+  });
+});
+
+describe("recommendAcross", () => {
+  const across = (p: Progress) =>
+    recommendAcross(
+      ([[SORTING_LESSON, SORTING_QUESTIONS], [SEARCHING_LESSON, SEARCHING_QUESTIONS]] as const).map(([lesson, questions]) => {
+        const statuses = lessonStatus(p, lesson, questions);
+        return { lesson, statuses, next: recommend(statuses, lesson.requiredAccuracy) };
+      }),
+    );
+
+  it("starts with the first lesson, then stays with the one in progress", () => {
+    expect(across(EMPTY_PROGRESS)?.lesson.topicId).toBe("sorting");
+    expect(across(markStage(EMPTY_PROGRESS, "read", "searching/linear", at))).toMatchObject({ variantId: "linear", stage: "explore" });
+  });
+
+  it("puts a weak area in any lesson first", () => {
+    let p = markStage(EMPTY_PROGRESS, "read", "searching/linear", at);
+    for (const id of ["merge-ties", "merge-trace", "merge-comparisons"]) p = answer(p, id, false);
+    expect(across(p)).toMatchObject({ variantId: "merge", revisit: true });
   });
 });

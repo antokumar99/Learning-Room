@@ -6,6 +6,7 @@ import { PracticePanel } from "@/components/practice/PracticePanel";
 import { SavingNotice } from "@/components/progress/SavingNotice";
 import { lessonStatus, markStage, variantKey, type Stage } from "@/lib/progress";
 import { progressStore, useProgress } from "@/lib/progress-store";
+import { questionsFor } from "@/content/lookup";
 import { MODULES } from "@/modules/registry";
 import type { Lesson } from "@/types/lesson";
 import { LearnPanel } from "./LearnPanel";
@@ -22,10 +23,11 @@ export function LearningRoom({ lesson }: { lesson: Lesson }) {
   const params = useSearchParams();
   const progress = useProgress();
   const mod = MODULES[lesson.visualization];
+  const questions = questionsFor(lesson.topicId);
 
   const variant = lesson.variants.find((v) => v.id === params.get("variant")) ?? lesson.variants[0]!;
   const stage = STAGES.find((s) => s.id === params.get("stage"))?.id ?? "learn";
-  const statuses = lessonStatus(progress, lesson, mod.questions);
+  const statuses = lessonStatus(progress, lesson, questions);
   const status = statuses.find((s) => s.variantId === variant.id)!;
   const done: Record<Stage, boolean> = {
     learn: status.read,
@@ -105,7 +107,7 @@ export function LearningRoom({ lesson }: { lesson: Lesson }) {
           <PracticePanel
             key={variant.id}
             variant={variant}
-            questions={mod.questions.filter((q) => q.variantId === variant.id)}
+            questions={questions.filter((q) => q.variantId === variant.id)}
             generate={(seed) => mod.generate(variant.id, seed)}
           />
         </div>

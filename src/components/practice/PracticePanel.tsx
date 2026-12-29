@@ -24,7 +24,7 @@ export function PracticePanel({ variant, questions, generate }: Props) {
   const newTrace = () => setGenerated(generate(Math.floor(Math.random() * 2 ** 31)));
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
       <nav aria-label="Questions">
         <ol className="flex gap-2 lg:flex-col">
           {questions.map((q, i) => {

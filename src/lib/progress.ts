@@ -126,6 +126,8 @@ export interface Recommendation {
   stage: Stage;
   title: string;
   reason: string;
+  /** True when recent answers show a weak area, false when this is simply what comes next. */
+  revisit: boolean;
 }
 
 /** Simple rules: repair a weak area first, then continue in lesson order. */
@@ -139,17 +141,33 @@ export function recommend(statuses: readonly VariantStatus[], threshold: number)
       stage: "learn",
       title: `Revisit ${weak.title.toLowerCase()}`,
       reason: `${Math.round((weak.recentAccuracy ?? 0) * 100)}% of your recent answers were correct.`,
+      revisit: true,
     };
   }
   const next = statuses.find((s) => !s.complete);
   if (!next) return null;
   const name = next.title.toLowerCase();
-  if (!next.read) return { variantId: next.variantId, stage: "learn", title: `Read about ${name}`, reason: "Start with the idea and a worked example." };
-  if (!next.explored) return { variantId: next.variantId, stage: "explore", title: `Run ${name}`, reason: "Play one simulation through to the end." };
+  if (!next.read) return { variantId: next.variantId, stage: "learn", title: `Read about ${name}`, reason: "Start with the idea and a worked example.", revisit: false };
+  if (!next.explored) return { variantId: next.variantId, stage: "explore", title: `Run ${name}`, reason: "Play one simulation through to the end.", revisit: false };
   return {
     variantId: next.variantId,
     stage: "practice",
     title: `Practise ${name}`,
     reason: `${next.bankCorrect} of ${next.bankTotal} questions correct so far.`,
+    revisit: false,
   };
+}
+
+export interface LessonProgress {
+  lesson: Lesson;
+  statuses: readonly VariantStatus[];
+  next: Recommendation | null;
+}
+
+/** Across lessons: repair a weak area, then finish what has been started, then begin the next lesson. */
+export function recommendAcross(lessons: readonly LessonProgress[]): (Recommendation & { lesson: Lesson }) | null {
+  const unfinished = lessons.flatMap(({ lesson, statuses, next }) =>
+    next ? [{ ...next, lesson, started: statuses.some((s) => s.read || s.explored || s.attempts > 0) }] : [],
+  );
+  return unfinished.find((l) => l.revisit) ?? unfinished.find((l) => l.started) ?? unfinished[0] ?? null;
 }

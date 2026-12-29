@@ -198,6 +198,14 @@ describe("progress API", () => {
     expect((await get(cookie)).attempts).toMatchObject([{ questionText: q.text, correct: true, source: "generated" }]);
   });
 
+  it("accepts every topic, not only the first", async () => {
+    const { cookie } = await newStudent();
+    await post(cookie, upload([attempt("binary-worst", "7"), attempt("generated-binary-1", "0")], { read: { "searching/binary": at } }));
+    const progress = await get(cookie);
+    expect(progress.read).toEqual({ "searching/binary": at });
+    expect(progress.attempts.map((a) => [a.topicId, a.variantId])).toEqual([["searching", "binary"], ["searching", "binary"]]);
+  });
+
   it("stores a repeated upload once, and keeps students apart", async () => {
     const [a, b] = [await newStudent(), await newStudent()];
     const body = upload([attempt("bubble-swaps", "3")]);

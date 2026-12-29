@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useIsClient, useOwner } from "@/lib/progress-store";
 import { SavingNotice } from "./SavingNotice";
-import { roomHref, useSortingProgress } from "./useSortingProgress";
+import { roomHref, useLessonProgress } from "./useLessonProgress";
 
 const percent = (x: number | null) => (x === null ? "None yet" : `${Math.round(x * 100)}%`);
 const SHOWN = 20;
@@ -11,10 +11,9 @@ const SHOWN = 20;
 export function ProgressView() {
   const ready = useIsClient();
   const signedIn = useOwner() !== null;
-  const { progress, statuses, next } = useSortingProgress();
+  const { progress, lessons, next } = useLessonProgress();
   if (!ready) return <p>Loading your progress…</p>;
 
-  const complete = statuses.filter((s) => s.complete).length;
   const recent = progress.attempts.slice(-SHOWN).reverse();
 
   return (
@@ -39,55 +38,60 @@ export function ProgressView() {
         <h2 className="text-xl">Next step</h2>
         {next ? (
           <div className="mt-3 flex flex-wrap items-center gap-4">
-            <Link href={roomHref(next)} className="btn btn-primary">
+            <Link href={roomHref(next.lesson, next.variantId, next.stage)} className="btn btn-primary">
               {next.title}
             </Link>
             <span className="text-muted">{next.reason}</span>
           </div>
         ) : (
-          <p className="mt-2">You have completed the sorting topic. More topics are on the way.</p>
+          <p className="mt-2">You have completed every topic so far. More are on the way.</p>
         )}
       </section>
 
-      <section>
-        <h2 className="text-xl">Sorting algorithms</h2>
-        <p className="mt-1 text-muted">
-          {complete} of {statuses.length} complete. To complete one, read it, run a simulation to the end, and get at least 70% of its
-          questions right.
-        </p>
-        <div className="panel mt-3 overflow-x-auto">
-          <table className="w-full min-w-[40rem] text-left">
-            <thead className="bg-sunken">
-              <tr>
-                {["Algorithm", "Read", "Simulated", "Questions right", "Attempts", "Accuracy"].map((h) => (
-                  <th key={h} scope="col" className="px-4 py-2">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {statuses.map((s) => (
-                <tr key={s.variantId} className="border-t border-line">
-                  <th scope="row" className="px-4 py-3">
-                    <Link href={roomHref({ variantId: s.variantId, stage: "review" })} className="link">
-                      {s.title}
-                    </Link>
-                    {s.complete && <span className="ml-2 text-good">✓ Complete</span>}
-                  </th>
-                  <td className="px-4 py-3">{s.read ? "Yes" : "Not yet"}</td>
-                  <td className="px-4 py-3">{s.explored ? "Yes" : "Not yet"}</td>
-                  <td className="px-4 py-3 tabular-nums">
-                    {s.bankCorrect} of {s.bankTotal}
-                  </td>
-                  <td className="px-4 py-3 tabular-nums">{s.attempts}</td>
-                  <td className="px-4 py-3 tabular-nums">{percent(s.accuracy)}</td>
+      <p className="max-w-prose text-muted">
+        To complete an algorithm, read it, run a simulation to the end, and get at least 70% of its questions right.
+      </p>
+
+      {lessons.map(({ lesson, statuses }) => (
+        <section key={lesson.topicId}>
+          <h2 className="text-xl">{lesson.title}</h2>
+          <p className="mt-1 text-muted">
+            {statuses.filter((s) => s.complete).length} of {statuses.length} complete
+          </p>
+          <div className="panel mt-3 overflow-x-auto">
+            <table className="w-full min-w-[40rem] text-left">
+              <thead className="bg-sunken">
+                <tr>
+                  {["Algorithm", "Read", "Simulated", "Questions right", "Attempts", "Accuracy"].map((h) => (
+                    <th key={h} scope="col" className="px-4 py-2">
+                      {h}
+                    </th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+              </thead>
+              <tbody>
+                {statuses.map((s) => (
+                  <tr key={s.variantId} className="border-t border-line">
+                    <th scope="row" className="px-4 py-3">
+                      <Link href={roomHref(lesson, s.variantId, "review")} className="link">
+                        {s.title}
+                      </Link>
+                      {s.complete && <span className="ml-2 text-good">✓ Complete</span>}
+                    </th>
+                    <td className="px-4 py-3">{s.read ? "Yes" : "Not yet"}</td>
+                    <td className="px-4 py-3">{s.explored ? "Yes" : "Not yet"}</td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {s.bankCorrect} of {s.bankTotal}
+                    </td>
+                    <td className="px-4 py-3 tabular-nums">{s.attempts}</td>
+                    <td className="px-4 py-3 tabular-nums">{percent(s.accuracy)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
 
       <section>
         <h2 className="text-xl">Attempts</h2>

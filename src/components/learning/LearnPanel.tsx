@@ -10,7 +10,7 @@ interface Props {
 export function LearnPanel({ lesson, variant, pseudocode, onContinue }: Props) {
   const { complexity: c } = variant;
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
       <article className="max-w-prose space-y-4 text-lg">
         <p className="text-xl font-semibold">{variant.idea}</p>
         {variant.theory.map((p) => (
@@ -54,7 +54,7 @@ export function LearnPanel({ lesson, variant, pseudocode, onContinue }: Props) {
               ["Average case", c.average],
               ["Worst case", c.worst],
               ["Extra memory", c.memory],
-              ["Stable", c.stable ? "Yes" : "No"],
+              ...(c.stable === undefined ? [] : [["Stable", c.stable ? "Yes" : "No"]]),
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between">
                 <dt>{k}</dt>
@@ -62,7 +62,7 @@ export function LearnPanel({ lesson, variant, pseudocode, onContinue }: Props) {
               </div>
             ))}
           </dl>
-          <p className="mt-3 text-sm text-muted">Stable means equal values keep their original order.</p>
+          {c.stable !== undefined && <p className="mt-3 text-sm text-muted">Stable means equal values keep their original order.</p>}
         </section>
         <section>
           <h3>By the end of this topic, you can</h3>

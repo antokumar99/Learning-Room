@@ -1,4 +1,5 @@
 import type { Lesson, Subject } from "@/types/lesson";
+import { SEARCHING_LESSON } from "./dsa/searching";
 import { SORTING_LESSON } from "./dsa/sorting";
 
 export const SUBJECTS: readonly Subject[] = [
@@ -8,7 +9,7 @@ export const SUBJECTS: readonly Subject[] = [
     description: "How data is arranged, and the steps that work on it.",
     topics: [
       { id: "sorting", title: SORTING_LESSON.title, description: SORTING_LESSON.description, available: true },
-      { id: "searching", title: "Binary search", description: "Halve the search range with every comparison.", available: false },
+      { id: "searching", title: SEARCHING_LESSON.title, description: SEARCHING_LESSON.description, available: true },
       { id: "arrays", title: "Arrays", description: "Indexing, inserting and removing.", available: false },
       { id: "stack-queue", title: "Stack and queue", description: "Last in first out, and first in first out.", available: false },
       { id: "linked-list", title: "Linked lists", description: "Nodes joined by pointers.", available: false },
@@ -18,7 +19,8 @@ export const SUBJECTS: readonly Subject[] = [
   },
 ];
 
-const LESSONS: readonly Lesson[] = [SORTING_LESSON];
+/** In the order students are guided through them. */
+export const LESSONS: readonly Lesson[] = [SORTING_LESSON, SEARCHING_LESSON];
 
 export const findSubject = (id: string) => SUBJECTS.find((s) => s.id === id);
 export const findLesson = (subjectId: string, topicId: string) =>
