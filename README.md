@@ -1,7 +1,9 @@
 # CSE Learning Room
 
-Learn computer science by running it. The first release is a complete sorting room: bubble, selection,
-insertion and merge sort.
+Learn computer science by running it. Two rooms so far:
+
+- **Sorting:** bubble, selection, insertion and merge sort
+- **Binary search:** linear search, binary search and first match (lower bound)
 
 ## Run it
 
@@ -47,8 +49,9 @@ npm run test:e2e
 | Folder | Job |
 |---|---|
 | `src/content` | Lessons and the question bank, as plain data |
-| `src/modules/dsa/sorting` | Algorithms, input rules, renderer |
-| `src/modules/registry.tsx` | Connects a lesson to its simulation and questions |
+| `src/modules/dsa/sorting`, `searching` | One folder per topic: algorithms, question generator, renderer |
+| `src/components/learning` | The learning room, and the simulator layout every topic shares |
+| `src/modules/registry.tsx` | Connects a lesson to its simulation |
 | `src/engine/simulation` | Frame format and playback, shared by any simulation |
 | `src/engine/evaluation` | Marks answers with deterministic code |
 | `src/lib/progress.ts` | Progress rules and recommendations |
@@ -64,7 +67,15 @@ Keep question ids and option texts stable, because saved answers refer to them.
 
 ## Add a question
 
-Add it to `src/content/dsa/sorting-questions.ts`. For a numeric or tracing question, also add its computed
-answer to `evaluation.test.ts`. The tests fail until the engine confirms the answer.
+Add it to the topic's file in `src/content/dsa`. For a numeric or tracing question, also add its computed answer to
+that topic's test (`evaluation.test.ts` or `searching.test.ts`). The tests fail until the engine confirms the answer.
+
+## Add a topic
+
+1. Create a folder in `src/modules/dsa` with functions that return a list of steps, and test them.
+2. Write the lesson and questions in `src/content/dsa`, then list them in `catalogue.ts` and `lookup.ts`.
+3. Draw one step in a stage component, wrap it in `SimulationLayout`, and register it in `registry.tsx`.
+
+Algorithm ids must be unique across topics, because generated questions are found again by algorithm and seed.
 
 Requirements and deferred work are in [docs/PRD.md](docs/PRD.md).

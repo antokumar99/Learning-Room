@@ -10,6 +10,7 @@ Coding practice is out of scope.
 
 ## Scope
 Subject: Data Structures and Algorithms. Topic: Sorting (bubble, selection, insertion, merge).
+Second topic, added later: Binary search (linear, binary, first match).
 Other DSA topics are listed as planned.
 
 ## Learning flow

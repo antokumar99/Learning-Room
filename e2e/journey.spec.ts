@@ -103,8 +103,9 @@ test("damaged saved progress does not break the page", async ({ page }) => {
 
 test("no page scrolls sideways on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const path of ["/", "/subjects/dsa", "/progress", "/sign-up", "/forgot-password", ...["learn", "explore", "practice", "review"].map((s) => `${ROOM}?variant=merge&stage=${s}`)]) {
+  for (const path of ["/", "/subjects/dsa", "/progress", "/sign-up", "/forgot-password", ...["learn", "explore", "practice", "review"].flatMap((s) => [`${ROOM}?variant=merge&stage=${s}`, `/subjects/dsa/searching?variant=lower&stage=${s}`])]) {
     await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
