@@ -9,9 +9,11 @@ The first release focuses on **understanding concepts**, with practice that also
 Coding practice is out of scope.
 
 ## Scope
-Subject: Data Structures and Algorithms. Topic: Sorting (bubble, selection, insertion, merge).
-Second topic, added later: Binary search (linear, binary, first match).
-Other DSA topics are listed as planned.
+Subject: Data Structures and Algorithms, complete with seven topics and 21 lessons: arrays, binary search, sorting,
+stack and queue, linked lists, binary search trees and graph traversal.
+Subject: Operating Systems, started with CPU scheduling and page replacement (7 lessons). Deadlock, address translation
+and disk scheduling are listed as planned.
+Other subjects follow the same pattern and are not started.
 
 ## Learning flow
 | Stage | What the student does |
@@ -57,12 +59,34 @@ Accounts are optional. MongoDB holds `user`, `session` and `account` (Better Aut
 - A forgotten password is reset through an emailed link. It works once, for one hour, and signs out every device.
 - Signing out removes the student's progress from that browser, for shared computers.
 
+## Dashboard
+Works for guests too, from the progress in their browser. Shows the next step, totals, topics, activity and questions to
+revise. Signed-in students also see assignments and announcements.
+
+## Administration
+Roles are student and administrator. Administrators can:
+- see class totals, stage counts per algorithm, students who may need help, and how each question performs
+- find accounts, read a student's record, suspend, restore, sign out, appoint or delete
+- set assignments for every student, and post announcements
+- export students and assignment results as CSV
+- read problem reports and page errors, and mark them as resolved
+
+Rules:
+- The server checks the role on every page and request, against the database.
+- Administrators cannot suspend, demote or delete themselves, so one always remains.
+- Deleting an account removes its progress and answers. The admin log keeps the email address and who deleted it.
+- An assignment is on time if it was complete at the deadline, whatever later answers say. The time comes from the
+  student's device, because offline work is uploaded later, so it can be wrong.
+
 ## Completion rule
-An algorithm is complete when it has been read, one simulation has been run to the end, and at least 70%
-of its bank questions have a correct latest attempt. The topic is complete when all four are.
+A lesson is complete when it has been read, one simulation has been run to the end, and at least 70%
+of its bank questions have a correct latest attempt. A topic is complete when all its lessons are.
 
 ## Deferred, and why
+- **Classes and groups.** Every assignment goes to every student. Needed once more than one course uses the site.
+- **Editing lessons in the admin panel.** See "Content in the database" below.
 - **Email verification.** An email address is not proven to belong to the student who signs up with it.
 - **Content in the database.** Subjects, lessons and questions stay in code, where tests check the answers.
 - **AI explanations and question drafts.** The plan places these after a reliable question bank.
-- **3D.** Sorting is clearer in 2D. 3D is reserved for topics where depth carries meaning.
+- **3D.** Every topic so far is flat by nature, and depth would hide values behind each other. 3D is reserved for topics
+  where depth carries meaning, such as layers of a network or a memory hierarchy.

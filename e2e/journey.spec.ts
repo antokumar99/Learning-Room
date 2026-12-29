@@ -59,7 +59,9 @@ test("a student can complete the whole learning journey", async ({ page }) => {
   await expect(row).toContainText("1 of 5");
   await expect(row).toContainText("50%");
   await expect(page.getByRole("list", { name: "Attempts" }).getByRole("listitem")).toHaveCount(2);
+  await page.getByRole("link", { name: "Dashboard" }).click();
   await expect(page.getByRole("link", { name: "Practise bubble sort" })).toBeVisible();
+  await expect(page.getByText("2 answers in all")).toBeVisible();
 });
 
 test("prediction mode waits for an answer", async ({ page }) => {
@@ -98,12 +100,12 @@ test("bad and edge-case input is handled", async ({ page }) => {
 test("damaged saved progress does not break the page", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("cse-learning-room/progress", "{broken"));
   await page.goto("/progress");
-  await expect(page.getByText("0 of 4 complete")).toBeVisible();
+  await expect(page.getByText("0 of 4 complete").first()).toBeVisible();
 });
 
 test("no page scrolls sideways on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const path of ["/", "/subjects/dsa", "/progress", "/sign-up", "/forgot-password", ...["learn", "explore", "practice", "review"].flatMap((s) => [`${ROOM}?variant=merge&stage=${s}`, `/subjects/dsa/searching?variant=lower&stage=${s}`])]) {
+  for (const path of ["/", "/subjects/dsa", "/subjects/os", "/dashboard", "/progress", "/sign-up", "/forgot-password", ...["learn", "explore", "practice", "review"].flatMap((s) => [`${ROOM}?variant=merge&stage=${s}`, `/subjects/dsa/searching?variant=lower&stage=${s}`, `/subjects/dsa/linked-list?variant=list-insert&stage=${s}`, `/subjects/dsa/graphs?variant=bfs&stage=${s}`, `/subjects/os/cpu-scheduling?variant=rr&stage=${s}`])]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

@@ -4,8 +4,8 @@ const ROOM = "/subjects/dsa/searching";
 
 test("a student can learn, run and practise binary search", async ({ page }) => {
   await page.goto("/subjects/dsa");
-  await page.getByRole("link", { name: "Binary search" }).click();
-  await page.getByLabel("Algorithm").selectOption("Binary search");
+  await page.getByRole("link", { name: "Binary search", exact: true }).click();
+  await page.getByLabel("Lesson").selectOption("Binary search");
   await expect(page.getByText("throw away the half")).toBeVisible();
   await page.getByRole("button", { name: /I’ve read this/ }).click();
 
@@ -39,6 +39,7 @@ test("a student can learn, run and practise binary search", async ({ page }) => 
 
   await page.getByRole("link", { name: "Progress" }).click();
   await expect(page.getByRole("row", { name: /^Binary search/ })).toContainText("1 of 5");
+  await page.getByRole("link", { name: "Dashboard" }).click();
   await expect(page.getByRole("link", { name: "Read about linear search" })).toBeVisible();
 });
 
@@ -46,9 +47,9 @@ test("unsorted values are blocked for binary search but not for linear search", 
   await page.goto(`${ROOM}?variant=binary&stage=explore`);
   await page.getByRole("button", { name: "Not sorted" }).click();
   await expect(page.getByText("halving would not work")).toBeVisible();
-  await page.getByLabel("Algorithm").selectOption("Linear search");
+  await page.getByLabel("Lesson").selectOption("Linear search");
   await expect(page.getByRole("img")).toHaveAttribute("aria-label", /^Array: 18, 4, 27/);
-  await page.getByLabel("Algorithm").selectOption("Binary search");
+  await page.getByLabel("Lesson").selectOption("Binary search");
   await page.getByRole("button", { name: "Sort the values" }).click();
   await expect(page.getByRole("img")).toHaveAttribute("aria-label", /^Array: 4, 9, 12/);
 });

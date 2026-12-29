@@ -1,9 +1,19 @@
 # CSE Learning Room
 
-Learn computer science by running it. Two rooms so far:
+Learn computer science by running it. **Data Structures and Algorithms** has seven topics:
 
+- **Arrays:** access, insertion, removal
+- **Binary search:** linear search, binary search, first match (lower bound)
 - **Sorting:** bubble, selection, insertion and merge sort
-- **Binary search:** linear search, binary search and first match (lower bound)
+- **Stack and queue**
+- **Linked lists:** search, insertion, removal
+- **Binary search trees:** search, insertion, removal, in-order traversal
+- **Graph traversal:** breadth-first and depth-first search
+
+**Operating Systems** has two so far:
+
+- **CPU scheduling:** first come first served, shortest job first, shortest remaining time, round robin
+- **Page replacement:** FIFO, LRU, optimal
 
 ## Run it
 
@@ -28,6 +38,15 @@ Open http://localhost:3000. Everything except accounts works without any setup.
    `npm run dev` prints those emails in its terminal, and a production server turns password reset off.
 4. Restart `npm run dev`.
 
+To make yourself an administrator, sign up in the app, then run this with your own address:
+
+```
+npm run admin -- name@example.com
+```
+
+Add `--remove` to take the role away. After that, administrators can appoint others under Admin > Accounts.
+There is deliberately no "admin email" setting: sign-up does not prove who owns an address, so anyone could claim it.
+
 In production, set the same variables on the host, with an `https` address for `BETTER_AUTH_URL`.
 Sign-in limits are counted per IP address, so the host must pass the visitor's address in `x-forwarded-for`.
 
@@ -49,15 +68,21 @@ npm run test:e2e
 | Folder | Job |
 |---|---|
 | `src/content` | Lessons and the question bank, as plain data |
-| `src/modules/dsa/sorting`, `searching` | One folder per topic: algorithms, question generator, renderer |
+| `src/modules/dsa/sorting`, `searching` | These two topics each have their own drawing and form |
+| `src/modules/dsa/structures`, `src/modules/os` | All other topics, one engine each |
+| `src/modules/simulator.ts`, `simulators.ts` | The form and drawing those topics share, and the list of them |
+| `src/modules/generators.ts` | Finds the practice question generator for a lesson part |
 | `src/components/learning` | The learning room, and the simulator layout every topic shares |
 | `src/modules/registry.tsx` | Connects a lesson to its simulation |
 | `src/engine/simulation` | Frame format and playback, shared by any simulation |
 | `src/engine/evaluation` | Marks answers with deterministic code |
 | `src/lib/progress.ts` | Progress rules and recommendations |
 | `src/lib/progress-store.ts` | Saves progress in the browser, then uploads it for signed-in students |
-| `src/lib/server` | Database, sign-in and progress storage |
-| `src/app/api` | HTTP endpoints for sign-in and progress |
+| `src/lib/assignments.ts` | Assignment status, worked out the same way for students and administrators |
+| `src/lib/server` | Database, sign-in, progress storage, admin actions and figures |
+| `src/app/api` | HTTP endpoints for sign-in, progress, notices and admin |
+| `src/lib/report-error.ts` | Sends page errors to Admin > Reports |
+| `src/app/admin` | Admin pages. Every one calls `requireAdmin()`, and so must any you add |
 
 An algorithm runs once and returns a list of frames. Each frame is a full snapshot with a sentence describing
 the step. Renderers only draw frames, so a 3D view could use the same ones.
@@ -72,10 +97,13 @@ that topic's test (`evaluation.test.ts` or `searching.test.ts`). The tests fail 
 
 ## Add a topic
 
-1. Create a folder in `src/modules/dsa` with functions that return a list of steps, and test them.
-2. Write the lesson and questions in `src/content/dsa`, then list them in `catalogue.ts` and `lookup.ts`.
-3. Draw one step in a stage component, wrap it in `SimulationLayout`, and register it in `registry.tsx`.
+1. In the subject's folder in `src/modules`, write functions that return a list of steps, and test them against a simple
+   independent version.
+2. Describe the form and the drawing with `defineSimulator`, and add it to `simulators.ts`. No new page code is needed.
+3. Add a question generator in the subject's `generate-question.ts`.
+4. Write the lesson and questions in `src/content`, then list them in `catalogue.ts` and `lookup.ts`.
 
-Algorithm ids must be unique across topics, because generated questions are found again by algorithm and seed.
+The tests then check every step of every simulation, and that the engine confirms every calculated answer.
+Ids and titles of lesson parts must be unique across topics, because generated questions are found again by id and seed.
 
 Requirements and deferred work are in [docs/PRD.md](docs/PRD.md).

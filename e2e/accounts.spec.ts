@@ -11,6 +11,8 @@ async function signUp(page: Page, email: string) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Welcome, Asha" })).toBeVisible();
+  await page.goto("/progress");
   await expect(page.getByText("Saved to your account.")).toBeVisible();
 }
 
@@ -19,6 +21,8 @@ async function signIn(page: Page, email: string) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Welcome, Asha" })).toBeVisible();
+  await page.goto("/progress");
   await expect(page.getByText("Saved to your account.")).toBeVisible();
 }
 
@@ -90,7 +94,7 @@ test("answers given offline are uploaded later, and sign-out warns before losing
   await context.setOffline(true);
   await page.getByRole("button", { name: "Check answer" }).click();
   await expect(page.getByText("Your account is out of reach.")).toBeVisible();
-  await page.getByRole("link", { name: "Account" }).click();
+  await page.getByRole("link", { name: "Account", exact: true }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByText("has not been uploaded")).toBeVisible();
   await page.getByRole("button", { name: "Stay signed in" }).click();
