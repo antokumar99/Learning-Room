@@ -79,6 +79,7 @@ describe("known behaviour", () => {
   it("matches the worked examples in the lesson", () => {
     const run = (id: SearchId, target: number) => {
       const { input } = SEARCHING_LESSON.variants.find((v) => v.id === id)!.example;
+      if (typeof input === "string") throw new Error("expected an array");
       const frames = simulateSearch(id, input, target);
       return [middles(frames), lastFrame(frames).result, lastFrame(frames).checks];
     };

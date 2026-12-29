@@ -71,10 +71,10 @@ export function evaluate(question: Question, raw: string): Evaluation {
         return incorrect(`Check number ${wrong + 1} in your list. That is where it first goes wrong.`);
       }
       if (list.length !== expected.length) {
-        return incorrect(`You entered ${list.length} values, but the array has ${expected.length}.`);
+        return incorrect(`You entered ${list.length} values, but there should be ${expected.length}.`);
       }
       if (!sameList(ascending(list), ascending(expected))) {
-        return incorrect("Your answer does not contain the same values as the array. Sorting only moves values.");
+        return incorrect("Your answer does not contain the same values as the question. Check for a missing or changed value.");
       }
       if (known) return incorrect(known);
       return incorrect(`Check index ${list.findIndex((v, i) => v !== expected[i])}. That is the first value out of place.`);
