@@ -37,7 +37,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       setBusy(false);
       return;
     }
-    router.push("/progress");
+    router.push("/dashboard");
   };
 
   return (

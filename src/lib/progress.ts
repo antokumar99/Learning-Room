@@ -96,13 +96,16 @@ export interface VariantStatus {
 const accuracyOf = (attempts: readonly Attempt[]) =>
   attempts.length === 0 ? null : attempts.filter((a) => a.correct).length / attempts.length;
 
+/** The one place that decides whether enough of an algorithm's bank questions are right. */
+export const isPractised = (lesson: Lesson, right: number, total: number) => total > 0 && right / total >= lesson.requiredAccuracy;
+
 export function lessonStatus(progress: Progress, lesson: Lesson, questions: readonly Question[]): VariantStatus[] {
   return lesson.variants.map((variant) => {
     const key = variantKey(lesson.topicId, variant.id);
     const attempts = progress.attempts.filter((a) => a.topicId === lesson.topicId && a.variantId === variant.id);
     const bank = questions.filter((q) => q.variantId === variant.id);
     const bankCorrect = bank.filter((q) => latestAttempt(progress, q.id)?.correct).length;
-    const practised = bank.length > 0 && bankCorrect / bank.length >= lesson.requiredAccuracy;
+    const practised = isPractised(lesson, bankCorrect, bank.length);
     const read = key in progress.read;
     const explored = key in progress.explored;
     return {
@@ -171,3 +174,6 @@ export function recommendAcross(lessons: readonly LessonProgress[]): (Recommenda
   );
   return unfinished.find((l) => l.revisit) ?? unfinished.find((l) => l.started) ?? unfinished[0] ?? null;
 }
+
+export const roomHref = (lesson: Lesson, variantId: string, stage: Stage) =>
+  `/subjects/${lesson.subjectId}/${lesson.topicId}?variant=${variantId}&stage=${stage}`;

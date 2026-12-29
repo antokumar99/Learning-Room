@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { NameForm, PasswordForm } from "./ProfileForms";
 import { SavingNotice } from "@/components/progress/SavingNotice";
 import { authClient } from "@/lib/auth-client";
 import { progressStore, useIsClient, useOwner } from "@/lib/progress-store";
@@ -55,17 +56,15 @@ export function AccountView() {
       <h1 className="text-3xl">Your account</h1>
       <SavingNotice />
       {data && (
-        <dl className="panel mt-6 space-y-3 p-6">
-          <div>
-            <dt className="text-muted">Name</dt>
-            <dd className="break-words font-semibold">{data.user.name}</dd>
+        <>
+          <p className="mt-2 break-words text-muted">Signed in as {data.user.email}</p>
+          <div className="mt-6 space-y-5">
+            <NameForm current={data.user.name} />
+            <PasswordForm />
           </div>
-          <div>
-            <dt className="text-muted">Email</dt>
-            <dd className="break-words font-semibold">{data.user.email}</dd>
-          </div>
-        </dl>
+        </>
       )}
+      <h2 className="mt-9 text-xl">Sign out</h2>
       {error && (
         <p role="alert" className="mt-5 border-l-4 border-bad pl-4">
           <strong>You are still signed in.</strong> The server could not be reached. Try again when you are back online.
@@ -86,7 +85,7 @@ export function AccountView() {
           </div>
         </div>
       ) : (
-        <button type="button" className="btn mt-6" disabled={busy} onClick={() => signOut(false)}>
+        <button type="button" className="btn mt-3" disabled={busy} onClick={() => signOut(false)}>
           Sign out
         </button>
       )}
