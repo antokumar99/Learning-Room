@@ -35,6 +35,9 @@ export const SEARCHING_LESSON: Lesson = {
         "Mixing up the index with the number of checks. Finding a match at index 2 takes 3 checks.",
       ],
       summary: "Works on any array, one value at a time. Best for short or unsorted data that is searched rarely.",
+      references: [
+        "D. E. Knuth, The Art of Computer Programming, vol. 3: Sorting and Searching, 2nd ed., Addison-Wesley, 1998, section 6.1.",
+      ],
     },
     {
       id: "binary",
@@ -61,6 +64,9 @@ export const SEARCHING_LESSON: Lesson = {
         "Letting lo + hi overflow in languages with fixed-size integers. Use lo + (hi - lo) / 2.",
       ],
       summary: "Halves the search with every check, provided the values are sorted.",
+      references: [
+        "D. E. Knuth, The Art of Computer Programming, vol. 3: Sorting and Searching, 2nd ed., Addison-Wesley, 1998, section 6.2.1.",
+      ],
     },
     {
       id: "lower",
@@ -86,6 +92,9 @@ export const SEARCHING_LESSON: Lesson = {
         "Reading a[lo] without checking that lo is less than n.",
       ],
       summary: "Finds the first of several equal values. Also gives the position where a missing value would be inserted.",
+      references: [
+        "D. E. Knuth, The Art of Computer Programming, vol. 3: Sorting and Searching, 2nd ed., Addison-Wesley, 1998, section 6.2.1.",
+      ],
     },
   ],
 };

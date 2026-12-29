@@ -54,23 +54,23 @@ export function PracticePanel({ variant, questions, generate }: Props) {
           })}
         </ol>
         <button type="button" className="btn mt-4 w-full" onClick={newTrace}>
-          New tracing exercise
+          New practice exercise
         </button>
         <p className="mt-2 text-sm text-muted">
-          A fresh array each time, with the answer worked out by the same engine as the simulation.
+          New values each time, with the answer worked out by the same engine as the simulation.
         </p>
       </nav>
 
       <QuestionCard
         key={current.id}
         question={current}
-        heading={generated ? `${variant.title} tracing exercise` : `Question ${position + 1} of ${questions.length}`}
+        heading={generated ? `${variant.title} exercise` : `Question ${position + 1} of ${questions.length}`}
         next={
           generated
             ? { label: "Another exercise", go: newTrace }
             : nextQuestion
               ? { label: "Next question", go: () => setCurrentId(nextQuestion.id) }
-              : { label: "Try a tracing exercise", go: newTrace }
+              : { label: "Try a practice exercise", go: newTrace }
         }
       />
     </div>

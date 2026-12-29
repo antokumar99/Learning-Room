@@ -7,6 +7,7 @@ import { SavingNotice } from "@/components/progress/SavingNotice";
 import { lessonStatus, markStage, variantKey, type Stage } from "@/lib/progress";
 import { progressStore, useProgress } from "@/lib/progress-store";
 import { questionsFor } from "@/content/lookup";
+import { generateQuestion } from "@/modules/generators";
 import { MODULES } from "@/modules/registry";
 import type { Lesson } from "@/types/lesson";
 import { LearnPanel } from "./LearnPanel";
@@ -51,7 +52,7 @@ export function LearningRoom({ lesson }: { lesson: Lesson }) {
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-3xl">{lesson.title}</h1>
         <label className="flex items-center gap-2 font-semibold">
-          Algorithm
+          Lesson
           <select className="field w-auto" value={variant.id} onChange={(e) => open({ variant: e.target.value })}>
             {lesson.variants.map((v) => (
               <option key={v.id} value={v.id}>
@@ -108,7 +109,7 @@ export function LearningRoom({ lesson }: { lesson: Lesson }) {
             key={variant.id}
             variant={variant}
             questions={questions.filter((q) => q.variantId === variant.id)}
-            generate={(seed) => mod.generate(variant.id, seed)}
+            generate={(seed) => generateQuestion(variant.id, seed)}
           />
         </div>
         {stage === "review" && <ReviewPanel lesson={lesson} variant={variant} statuses={statuses} onOpen={open} />}

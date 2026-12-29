@@ -1,26 +1,49 @@
 import type { Lesson, Subject } from "@/types/lesson";
+import { ARRAYS_LESSON } from "./dsa/arrays";
+import { GRAPHS_LESSON } from "./dsa/graphs";
+import { LINKED_LIST_LESSON } from "./dsa/linked-list";
 import { SEARCHING_LESSON } from "./dsa/searching";
 import { SORTING_LESSON } from "./dsa/sorting";
+import { STACK_QUEUE_LESSON } from "./dsa/stack-queue";
+import { TREES_LESSON } from "./dsa/trees";
+import { PAGING_LESSON } from "./os/paging";
+import { SCHEDULING_LESSON } from "./os/scheduling";
+
+/** In the order students are guided through them. */
+export const LESSONS: readonly Lesson[] = [
+  ARRAYS_LESSON,
+  SEARCHING_LESSON,
+  SORTING_LESSON,
+  STACK_QUEUE_LESSON,
+  LINKED_LIST_LESSON,
+  TREES_LESSON,
+  GRAPHS_LESSON,
+  SCHEDULING_LESSON,
+  PAGING_LESSON,
+];
+
+const ready = (subjectId: string) =>
+  LESSONS.filter((l) => l.subjectId === subjectId).map((l) => ({ id: l.topicId, title: l.title, description: l.description, available: true }));
 
 export const SUBJECTS: readonly Subject[] = [
   {
     id: "dsa",
     title: "Data Structures and Algorithms",
     description: "How data is arranged, and the steps that work on it.",
+    topics: ready("dsa"),
+  },
+  {
+    id: "os",
+    title: "Operating Systems",
+    description: "How one computer shares its processor and memory between many programs.",
     topics: [
-      { id: "sorting", title: SORTING_LESSON.title, description: SORTING_LESSON.description, available: true },
-      { id: "searching", title: SEARCHING_LESSON.title, description: SEARCHING_LESSON.description, available: true },
-      { id: "arrays", title: "Arrays", description: "Indexing, inserting and removing.", available: false },
-      { id: "stack-queue", title: "Stack and queue", description: "Last in first out, and first in first out.", available: false },
-      { id: "linked-list", title: "Linked lists", description: "Nodes joined by pointers.", available: false },
-      { id: "trees", title: "Binary search trees", description: "Ordered data in a branching shape.", available: false },
-      { id: "graphs", title: "Graph traversal", description: "Breadth-first and depth-first search.", available: false },
+      ...ready("os"),
+      { id: "deadlock", title: "Deadlock", description: "Processes that wait for each other forever.", available: false },
+      { id: "paging", title: "Paging and address translation", description: "From virtual addresses to places in memory.", available: false },
+      { id: "disk-scheduling", title: "Disk scheduling", description: "The order in which disk requests are served.", available: false },
     ],
   },
 ];
-
-/** In the order students are guided through them. */
-export const LESSONS: readonly Lesson[] = [SORTING_LESSON, SEARCHING_LESSON];
 
 export const findSubject = (id: string) => SUBJECTS.find((s) => s.id === id);
 export const findLesson = (subjectId: string, topicId: string) =>

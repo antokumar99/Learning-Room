@@ -1,3 +1,4 @@
+import { factsOf } from "@/lib/lesson-facts";
 import { recommend, type Stage, type VariantStatus } from "@/lib/progress";
 import { useProgress } from "@/lib/progress-store";
 import type { Lesson, LessonVariant } from "@/types/lesson";
@@ -14,7 +15,7 @@ export function ReviewPanel({ lesson, variant, statuses, onOpen }: Props) {
   const mine = attempts.filter((a) => a.topicId === lesson.topicId && a.variantId === variant.id);
   // Only questions whose latest attempt is still wrong.
   const wrong = [...new Map(mine.map((a) => [a.questionId, a])).values()].filter((a) => !a.correct);
-  const showStable = lesson.variants.some((v) => v.complexity.stable !== undefined);
+  const labels = factsOf(variant).map(([label]) => label);
   const next = recommend(statuses, lesson.requiredAccuracy);
 
   return (
@@ -60,7 +61,7 @@ export function ReviewPanel({ lesson, variant, statuses, onOpen }: Props) {
           <table className="w-full min-w-[36rem] text-left">
             <thead className="bg-sunken">
               <tr>
-                {["Algorithm", "Best", "Average", "Worst", "Memory", ...(showStable ? ["Stable"] : [])].map((h) => (
+                {["Lesson", ...labels].map((h) => (
                   <th key={h} scope="col" className="px-4 py-2">
                     {h}
                   </th>
@@ -73,8 +74,8 @@ export function ReviewPanel({ lesson, variant, statuses, onOpen }: Props) {
                   <th scope="row" className="px-4 py-2">
                     {v.title}
                   </th>
-                  {[v.complexity.best, v.complexity.average, v.complexity.worst, v.complexity.memory, ...(showStable ? [v.complexity.stable ? "Yes" : "No"] : [])].map((x, i) => (
-                    <td key={i} className="whitespace-nowrap px-4 py-2 font-mono">
+                  {factsOf(v).map(([label, x]) => (
+                    <td key={label} className={`px-4 py-2 ${v.complexity ? "whitespace-nowrap font-mono" : ""}`}>
                       {x}
                     </td>
                   ))}

@@ -1,3 +1,4 @@
+import { factsOf } from "@/lib/lesson-facts";
 import type { Lesson, LessonVariant } from "@/types/lesson";
 
 interface Props {
@@ -8,7 +9,6 @@ interface Props {
 }
 
 export function LearnPanel({ lesson, variant, pseudocode, onContinue }: Props) {
-  const { complexity: c } = variant;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
       <article className="max-w-prose space-y-4 text-lg">
@@ -19,7 +19,7 @@ export function LearnPanel({ lesson, variant, pseudocode, onContinue }: Props) {
 
         <h3 className="pt-4 text-xl">Worked example</h3>
         <p>
-          Start with <span className="font-mono">[{variant.example.input.join(", ")}]</span>.
+          Start with <span className="font-mono">{typeof variant.example.input === "string" ? variant.example.input : `[${variant.example.input.join(", ")}]`}</span>.
         </p>
         <ul className="space-y-2">
           {variant.example.steps.map((s) => (
@@ -36,6 +36,13 @@ export function LearnPanel({ lesson, variant, pseudocode, onContinue }: Props) {
           ))}
         </ul>
 
+        <h3 className="pt-4 text-xl">Further reading</h3>
+        <ul className="space-y-2 text-base text-muted">
+          {variant.references.map((r) => (
+            <li key={r}>{r}</li>
+          ))}
+        </ul>
+
         <button type="button" className="btn btn-primary mt-4" onClick={onContinue}>
           I’ve read this, take me to the simulation
         </button>
@@ -47,22 +54,16 @@ export function LearnPanel({ lesson, variant, pseudocode, onContinue }: Props) {
           <pre className="mt-3 overflow-x-auto font-mono text-[13px] leading-6">{pseudocode.join("\n")}</pre>
         </section>
         <section className="panel p-5">
-          <h3>Cost</h3>
+          <h3>{variant.complexity ? "Cost" : "At a glance"}</h3>
           <dl className="mt-2 space-y-1">
-            {[
-              ["Best case", c.best],
-              ["Average case", c.average],
-              ["Worst case", c.worst],
-              ["Extra memory", c.memory],
-              ...(c.stable === undefined ? [] : [["Stable", c.stable ? "Yes" : "No"]]),
-            ].map(([k, v]) => (
-              <div key={k} className="flex justify-between">
+            {factsOf(variant).map(([k, v]) => (
+              <div key={k} className="flex justify-between gap-4">
                 <dt>{k}</dt>
-                <dd className="font-mono font-bold">{v}</dd>
+                <dd className={`text-right font-bold ${variant.complexity ? "font-mono" : ""}`}>{v}</dd>
               </div>
             ))}
           </dl>
-          {c.stable !== undefined && <p className="mt-3 text-sm text-muted">Stable means equal values keep their original order.</p>}
+          {variant.complexity?.stable !== undefined && <p className="mt-3 text-sm text-muted">Stable means equal values keep their original order.</p>}
         </section>
         <section>
           <h3>By the end of this topic, you can</h3>

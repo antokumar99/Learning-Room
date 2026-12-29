@@ -4,10 +4,15 @@ export interface LessonVariant {
   title: string;
   idea: string;
   theory: readonly string[];
-  example: { input: readonly number[]; steps: readonly string[] };
-  complexity: { best: string; average: string; worst: string; memory: string; /** Only for sorting. */ stable?: boolean };
+  example: { /** An array, or any other input written out. */ input: readonly number[] | string; steps: readonly string[] };
+  /** Running costs. A lesson part has either these or `facts`. */
+  complexity?: { best: string; average: string; worst: string; memory: string; /** Only for sorting. */ stable?: boolean };
+  /** Points to compare where running costs are not the interesting part. Use the same labels throughout a topic. */
+  facts?: readonly (readonly [label: string, value: string])[];
   commonMistakes: readonly string[];
   summary: string;
+  /** Where to read more in the standard textbooks. */
+  references: readonly string[];
 }
 
 export interface Lesson {
@@ -17,7 +22,7 @@ export interface Lesson {
   description: string;
   objectives: readonly string[];
   prerequisites: readonly string[];
-  visualization: "sorting" | "searching";
+  visualization: "sorting" | "searching" | "structure";
   variants: readonly LessonVariant[];
   /** Share of a variant's bank questions that need a correct latest attempt. */
   requiredAccuracy: number;

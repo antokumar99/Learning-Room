@@ -65,7 +65,7 @@ export function SimulationLayout({ player, step, predict, pseudocode, counts, co
         {predict && (
           <p className="mt-3 text-muted">
             {player.predictions.total === 0
-              ? "Playback waits at each comparison for your prediction."
+              ? "Playback waits whenever it needs your prediction."
               : `${player.predictions.right} of ${player.predictions.total} predictions right in this run.`}
           </p>
         )}
@@ -121,7 +121,7 @@ export function PredictToggle({ checked, onChange }: { checked: boolean; onChang
     <label className="flex w-fit cursor-pointer items-center gap-3">
       <input type="checkbox" className="size-5 accent-ink" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>
-        <strong>Ask me to predict</strong> <span className="text-muted">the result of each comparison</span>
+        <strong>Ask me to predict</strong> <span className="text-muted">what happens next</span>
       </span>
     </label>
   );

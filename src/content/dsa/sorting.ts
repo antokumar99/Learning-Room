@@ -39,6 +39,9 @@ export const SORTING_LESSON: Lesson = {
         "Swapping equal values, which makes the sort unstable.",
       ],
       summary: "Simple, stable, and quick to notice a sorted array, but slow on most others.",
+      references: [
+        "D. E. Knuth, The Art of Computer Programming, vol. 3: Sorting and Searching, 2nd ed., Addison-Wesley, 1998, section 5.2.2.",
+      ],
     },
     {
       id: "selection",
@@ -64,6 +67,9 @@ export const SORTING_LESSON: Lesson = {
         "Expecting it to be faster on sorted input.",
       ],
       summary: "Always the same number of comparisons, and very few swaps. Useful when writing is expensive.",
+      references: [
+        "D. E. Knuth, The Art of Computer Programming, vol. 3: Sorting and Searching, 2nd ed., Addison-Wesley, 1998, section 5.2.3.",
+      ],
     },
     {
       id: "insertion",
@@ -89,6 +95,10 @@ export const SORTING_LESSON: Lesson = {
         "Treating the ordered part as final before the last pass.",
       ],
       summary: "A good choice for small or nearly sorted arrays. The work depends on how far each value travels.",
+      references: [
+        "T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein, Introduction to Algorithms, 4th ed., MIT Press, 2022, section 2.1.",
+        "D. E. Knuth, The Art of Computer Programming, vol. 3: Sorting and Searching, 2nd ed., Addison-Wesley, 1998, section 5.2.1.",
+      ],
     },
     {
       id: "merge",
@@ -114,6 +124,10 @@ export const SORTING_LESSON: Lesson = {
         "Forgetting to copy the buffer back into the array.",
       ],
       summary: "Dependable O(n log n) on every input, in exchange for extra memory.",
+      references: [
+        "T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein, Introduction to Algorithms, 4th ed., MIT Press, 2022, section 2.3.",
+        "D. E. Knuth, The Art of Computer Programming, vol. 3: Sorting and Searching, 2nd ed., Addison-Wesley, 1998, section 5.2.4.",
+      ],
     },
   ],
 };

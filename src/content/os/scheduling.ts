@@ -1,0 +1,358 @@
+import type { Lesson } from "@/types/lesson";
+import type { Question } from "@/types/question";
+import { bank } from "../question-bank";
+
+export const OSC = (place: string) => `A. Silberschatz, P. B. Galvin and G. Gagne, Operating System Concepts, 10th ed., Wiley, 2018, ${place}.`;
+
+const facts = (preemptive: string, starvation: string, burst: string, strength: string) =>
+  [
+    ["Can interrupt", preemptive],
+    ["Starvation", starvation],
+    ["Must know burst times", burst],
+    ["Main strength", strength],
+  ] as const;
+
+export const SCHEDULING_LESSON: Lesson = {
+  topicId: "cpu-scheduling",
+  subjectId: "os",
+  title: "CPU scheduling",
+  description: "Who gets the processor next, and how long everyone else waits.",
+  objectives: [
+    "Draw the Gantt chart for a set of processes",
+    "Work out waiting and turnaround times",
+    "Explain what interrupting a process gains and costs",
+    "Choose a method for a given kind of system",
+  ],
+  prerequisites: ["What a process is", "Queues"],
+  visualization: "structure",
+  requiredAccuracy: 0.7,
+  variants: [
+    {
+      id: "fcfs",
+      title: "First come, first served",
+      idea: "Processes run in the order they arrive, each one to the end.",
+      theory: [
+        "Many processes want the processor, but one core can run only one at a time. The scheduler decides who is next. The time a process needs is called its burst.",
+        "The simplest rule is a queue: whoever arrived first runs first, and keeps the processor until it is finished.",
+        "Two figures describe the result. Turnaround time is the finish minus the arrival. Waiting time is the turnaround time minus the burst, that is, the time spent ready but not running.",
+        "The weakness is a long process at the front. Everyone behind it waits, however little they need. This is called the convoy effect.",
+      ],
+      example: {
+        input: "P1 needs 9, P2 needs 2, P3 needs 1, all arriving at 0",
+        steps: ["P1 runs from 0 to 9, P2 from 9 to 11, P3 from 11 to 12.", "They wait 0, 9 and 11.", "The average waiting time is 20 / 3 = 6.67."],
+      },
+      facts: facts("No", "No", "No", "Simple"),
+      commonMistakes: [
+        "Giving the finish time as the waiting time.",
+        "Forgetting to subtract the arrival time.",
+        "Leaving out idle time when nobody has arrived yet.",
+      ],
+      summary: "Fair in order, but one long process can hold everyone up.",
+      references: [OSC("section 5.3")],
+    },
+    {
+      id: "sjf",
+      title: "Shortest job first",
+      idea: "Of the processes that are ready, run the one with the shortest burst.",
+      theory: [
+        "Letting a short process go first delays the long one a little, but saves the short one a lot. Added up over all processes, that lowers the average.",
+        "If all processes arrive together, no other order gives a lower average waiting time.",
+        "In this version a process is never interrupted. A choice is made only when the processor becomes free, and only among the processes that have arrived by then.",
+        "There are two problems. Burst times are not known in advance and have to be estimated. And if short processes keep coming, a long one may never run, which is called starvation.",
+      ],
+      example: {
+        input: "P1 needs 9, P2 needs 2, P3 needs 1, all arriving at 0",
+        steps: ["The shortest is P3, from 0 to 1. Then P2 runs from 1 to 3, and P1 from 3 to 12.", "P1 waits 3, P2 waits 1 and P3 waits 0.", "The average is 4 / 3 = 1.33. First come, first served gives 6.67."],
+      },
+      facts: facts("No", "Possible", "Yes", "Low average wait"),
+      commonMistakes: [
+        "Choosing a process that has not arrived yet.",
+        "Interrupting a running process. That is shortest remaining time first.",
+        "Sorting all the processes by burst once, instead of choosing again each time.",
+      ],
+      summary: "The lowest average wait if everyone arrives together, but long processes may starve.",
+      references: [OSC("section 5.3")],
+    },
+    {
+      id: "srtf",
+      title: "Shortest remaining time",
+      idea: "Shortest job first, but a new arrival may interrupt.",
+      theory: [
+        "Each time a process arrives, the scheduler compares it with the one that is running. If the new one needs less time than the running one has left, it takes over.",
+        "What counts is the time left, not the original burst. A long process that is nearly finished is a short one now.",
+        "Taking the processor away is called preemption. It lowers the average waiting time further, but every switch costs a little time to save one process and load the next. The simulation leaves that cost out.",
+      ],
+      example: {
+        input: "P1 arrives at 0 and needs 7, P2 arrives at 2 and needs 3",
+        steps: ["P1 runs from 0. At time 2 it has 5 left, and P2 needs only 3.", "P2 takes over and runs from 2 to 5.", "P1 continues from 5 to 10. It waited 3 in total."],
+      },
+      facts: facts("Yes", "Possible", "Yes", "Lowest average wait"),
+      commonMistakes: [
+        "Comparing with the original burst of the running process instead of the time left.",
+        "Counting the waiting time only up to the first start. Later interruptions count too.",
+        "Switching when both have the same time left. Here the running process keeps the processor.",
+      ],
+      summary: "The lowest average wait of all, in return for more switching and possible starvation.",
+      references: [OSC("section 5.3")],
+    },
+    {
+      id: "rr",
+      title: "Round robin",
+      idea: "Everyone gets a short turn, then goes to the back of the queue.",
+      theory: [
+        "Each process may run for at most one time slice. If it is not finished by then, it joins the back of the queue and the next one runs.",
+        "Nobody waits long for a first turn, so a system with many users feels responsive. With n processes and a slice of q, the wait for the next turn is at most (n - 1) × q.",
+        "The slice has to be chosen with care. If it is very long, round robin turns into first come, first served. If it is very short, much of the time goes into switching.",
+        "One detail needs a rule: when a process arrives just as a slice ends, who joins the queue first? Here the new arrival does.",
+      ],
+      example: {
+        input: "P1 needs 5, P2 needs 3, both arriving at 0, with a slice of 2",
+        steps: ["P1 runs from 0 to 2, then P2 from 2 to 4.", "P1 runs from 4 to 6. P2 needs only 1 more, so it finishes at 7.", "P1 runs its last unit from 7 to 8."],
+      },
+      facts: facts("Yes", "No", "No", "Quick response"),
+      commonMistakes: [
+        "Letting a process use its full slice when it needs less.",
+        "Putting an interrupted process ahead of one that has just arrived.",
+        "Expecting a low average waiting time. Round robin is about quick response.",
+      ],
+      summary: "Fair and responsive. The length of the slice decides how well it works.",
+      references: [OSC("section 5.3")],
+    },
+  ],
+};
+
+const MIXED = "P1 arrives at 0 and needs 7, P2 arrives at 1 and needs 4, P3 arrives at 2 and needs 1, P4 arrives at 3 and needs 4.";
+
+export const SCHEDULING_QUESTIONS: readonly Question[] = [
+  ...bank("cpu-scheduling", "fcfs", [
+    {
+      id: "fcfs-wait",
+      type: "numeric",
+      difficulty: "easy",
+      text: `First come, first served. ${MIXED} How long does P3 wait before it runs?`,
+      correct: 9,
+      hints: ["P1 runs until 7, and P2 until 11.", "Subtract the time at which P3 arrived."],
+      explanation: "P3 starts at 7 + 4 = 11 and arrived at 2, so it waits 9.",
+      mistakes: [
+        { answer: 11, why: "That is when P3 starts. It only arrived at 2." },
+        { answer: 10, why: "That is its turnaround time, which includes the 1 unit it runs." },
+      ],
+    },
+    {
+      id: "fcfs-turnaround",
+      type: "numeric",
+      difficulty: "easy",
+      text: "A process arrives at time 4, needs 3 units and finishes at time 12. What is its turnaround time?",
+      correct: 8,
+      hints: ["Turnaround time is the finish minus the arrival."],
+      explanation: "12 - 4 = 8. Of that, it ran for 3 and waited for 5.",
+      mistakes: [
+        { answer: 5, why: "That is the waiting time. The turnaround time includes the time it runs." },
+        { answer: 12, why: "That is the finish time. Subtract the arrival." },
+        { answer: 9, why: "That subtracts the burst from the finish. Subtract the arrival instead." },
+      ],
+    },
+    {
+      id: "fcfs-convoy",
+      type: "mcq",
+      difficulty: "medium",
+      text: "What is the convoy effect?",
+      options: [
+        { id: "a", text: "Processes arrive in groups" },
+        { id: "b", text: "A process never gets to run" },
+        { id: "c", text: "Short processes wait behind a long one" },
+        { id: "d", text: "The processor spends its time switching" },
+      ],
+      correct: "c",
+      hints: ["Think of cars behind a slow lorry on a narrow road."],
+      explanation: "Everyone behind the long process waits for it, however little they need themselves.",
+      mistakes: [
+        { answer: "a", why: "How they arrive does not matter. The trouble is who is at the front." },
+        { answer: "b", why: "That is starvation. In a queue, everyone's turn does come." },
+        { answer: "d", why: "This method hardly ever switches." },
+      ],
+    },
+    {
+      id: "fcfs-order",
+      type: "boolean",
+      difficulty: "medium",
+      text: "With first come, first served, the average waiting time can depend on the order in which processes join the queue.",
+      correct: true,
+      hints: ["Compare bursts 9, 2, 1 with bursts 1, 2, 9."],
+      explanation: "In the order 9, 2, 1 the average wait is 6.67. In the order 1, 2, 9 it is 1.33.",
+      mistakes: [{ answer: false, why: "Try 9, 2, 1 and then 1, 2, 9. The total work is the same, but the waiting is not." }],
+    },
+  ]),
+  ...bank("cpu-scheduling", "sjf", [
+    {
+      id: "sjf-order",
+      type: "sequence",
+      difficulty: "medium",
+      text: `Shortest job first, without interrupting. ${MIXED} In which order do they run? Enter the process numbers. In a tie, the earlier arrival goes first.`,
+      correct: [1, 3, 2, 4],
+      hints: ["Who has arrived at time 0?", "P1 runs until 7. By then all the others are ready."],
+      explanation: "Only P1 is there at time 0. At time 7, P3 is the shortest. P2 and P4 tie, and P2 arrived first.",
+      mistakes: [
+        { answer: [3, 2, 4, 1], why: "That sorts by burst alone. At time 0, only P1 has arrived." },
+        { answer: [1, 2, 3, 4], why: "That is the order of arrival. At time 7, P3 is shorter than P2." },
+      ],
+    },
+    {
+      id: "sjf-average",
+      type: "numeric",
+      difficulty: "medium",
+      text: "Three processes arrive at time 0 and need 6, 2 and 4 units. What is the total waiting time with shortest job first?",
+      correct: 8,
+      hints: ["The order is 2, 4, 6.", "The waits are 0, then 2, then 2 + 4."],
+      explanation: "0 + 2 + 6 = 8. The average is 8 / 3 = 2.67.",
+      mistakes: [
+        { answer: 14, why: "That is first come, first served: 0 + 6 + 8." },
+        { answer: 12, why: "That is when the last one finishes." },
+        { answer: 20, why: "That is the total turnaround time, which includes the running time." },
+      ],
+    },
+    {
+      id: "sjf-problem",
+      type: "mcq",
+      difficulty: "easy",
+      text: "Why is shortest job first hard to use exactly as described?",
+      options: [
+        { id: "a", text: "The burst times are not known in advance" },
+        { id: "b", text: "It needs a very fast processor" },
+        { id: "c", text: "It gives a high average waiting time" },
+        { id: "d", text: "It only works with two processes" },
+      ],
+      correct: "a",
+      hints: ["What does the scheduler have to compare, and does it know it?"],
+      explanation: "Nobody knows how long a process will run. Real systems estimate it from its earlier bursts.",
+      mistakes: [
+        { answer: "b", why: "The speed of the processor makes no difference to the rule." },
+        { answer: "c", why: "Its average waiting time is low. That is its strength." },
+        { answer: "d", why: "It works with any number of processes." },
+      ],
+    },
+    {
+      id: "sjf-starvation",
+      type: "text",
+      difficulty: "easy",
+      text: "Short processes keep arriving, and a long one never gets to run. What is this called?",
+      accepted: ["starvation", "indefinite blocking", "process starvation"],
+      hints: ["The process is never fed any processor time."],
+      explanation: "Starvation. A common remedy is ageing: the longer a process waits, the higher its priority becomes.",
+      mistakes: [{ answer: "deadlock", why: "In a deadlock, processes wait for each other. Here one process is simply passed over." }],
+    },
+  ]),
+  ...bank("cpu-scheduling", "srtf", [
+    {
+      id: "srtf-finish",
+      type: "numeric",
+      difficulty: "hard",
+      text: `Shortest remaining time first. ${MIXED} At what time does P1 finish?`,
+      correct: 16,
+      hints: ["At time 1, P1 has 6 left and P2 needs 4.", "P1 still has 6 left. When will nobody have less?"],
+      explanation: "P1 runs 0 to 1, P2 1 to 2, P3 2 to 3, P2 3 to 6, P4 6 to 10 and P1 10 to 16.",
+      mistakes: [
+        { answer: 7, why: "That is without interruptions. P2 takes over at time 1." },
+        { answer: 12, why: "P4 also needs less than the 6 units that P1 has left, so it runs before P1." },
+      ],
+    },
+    {
+      id: "srtf-compare",
+      type: "mcq",
+      difficulty: "medium",
+      text: "P1 needs 10 units and has already run for 8. P2 arrives and needs 3. What happens?",
+      options: [
+        { id: "a", text: "P2 takes over, because 3 is less than 10" },
+        { id: "b", text: "P1 continues, because it has only 2 left" },
+        { id: "c", text: "P2 takes over, because it is new" },
+        { id: "d", text: "They take turns" },
+      ],
+      correct: "b",
+      hints: ["How much does P1 still need?"],
+      explanation: "The time left counts. P1 needs 2 more units, which is less than 3.",
+      mistakes: [
+        { answer: "a", why: "10 was the original burst. P1 has only 2 units left." },
+        { answer: "c", why: "Being new gives no advantage. Needing less time does." },
+        { answer: "d", why: "That is round robin." },
+      ],
+    },
+    {
+      id: "srtf-term",
+      type: "text",
+      difficulty: "medium",
+      text: "What is it called when the scheduler takes the processor away from a running process?",
+      accepted: ["preemption", "pre-emption", "preempting", "preemptive scheduling", "pre emption"],
+      hints: ["Scheduling that does this is called pre...ive."],
+      explanation: "Preemption. Methods that never do it are called non-preemptive or cooperative.",
+      mistakes: [{ answer: "context switch", why: "A context switch is the work of swapping two processes. It follows, but it is not the decision to interrupt." }],
+    },
+    {
+      id: "srtf-same-arrival",
+      type: "boolean",
+      difficulty: "hard",
+      text: "If all processes arrive at time 0, shortest remaining time first gives the same schedule as shortest job first.",
+      correct: true,
+      hints: ["When does the scheduler interrupt a process?"],
+      explanation: "Only an arrival can cause an interruption. Without later arrivals, the shortest process simply runs to its end each time.",
+      mistakes: [{ answer: false, why: "The running process only gets closer to its end, so nobody who was longer before can overtake it." }],
+    },
+  ]),
+  ...bank("cpu-scheduling", "rr", [
+    {
+      id: "rr-finish",
+      type: "numeric",
+      difficulty: "medium",
+      text: "Round robin with a time slice of 2. P1 needs 5, P2 needs 3 and P3 needs 1. All arrive at 0, in that order. At what time does P2 finish?",
+      correct: 8,
+      hints: ["The first round is P1, P2, P3. P3 needs only 1 unit.", "The first round ends at 5. Then P1 runs again."],
+      explanation: "P1 0 to 2, P2 2 to 4, P3 4 to 5, P1 5 to 7, P2 7 to 8, P1 8 to 9.",
+      mistakes: [
+        { answer: 9, why: "P2 needs only 1 more unit in its second turn, and P3 used only 1 as well. Nobody uses more than they need." },
+        { answer: 4, why: "That is the end of its first turn. It still needs 1 unit." },
+      ],
+    },
+    {
+      id: "rr-long-slice",
+      type: "mcq",
+      difficulty: "easy",
+      text: "What does round robin turn into when the time slice is longer than every burst?",
+      options: [
+        { id: "a", text: "Shortest job first" },
+        { id: "b", text: "Shortest remaining time first" },
+        { id: "c", text: "Random order" },
+        { id: "d", text: "First come, first served" },
+      ],
+      correct: "d",
+      hints: ["Is anyone ever interrupted?"],
+      explanation: "Everyone finishes within one slice, so the queue is simply worked through in order.",
+      mistakes: [
+        { answer: "a", why: "Round robin never looks at burst times." },
+        { answer: "b", why: "Round robin never looks at the time left either." },
+        { answer: "c", why: "The queue keeps its order." },
+      ],
+    },
+    {
+      id: "rr-max-wait",
+      type: "numeric",
+      difficulty: "medium",
+      text: "Five processes share the processor by round robin with a time slice of 4. What is the longest a process can wait between two of its turns?",
+      correct: 16,
+      hints: ["How many others go in between, and for how long at most?"],
+      explanation: "The other 4 processes each run for at most 4 units: 4 × 4 = 16.",
+      mistakes: [
+        { answer: 20, why: "Its own slice is not part of the wait. Only the other 4 count." },
+        { answer: 4, why: "That is one slice. All 4 others may use a full one." },
+      ],
+    },
+    {
+      id: "rr-short-slice",
+      type: "boolean",
+      difficulty: "easy",
+      text: "On a real computer, making the time slice as short as possible always makes better use of the processor.",
+      correct: false,
+      hints: ["What has to happen between two slices?"],
+      explanation: "Every switch takes time. With very short slices, much of the processor's time is spent switching.",
+      mistakes: [{ answer: true, why: "The response would be quick, but each switch costs time that no process can use." }],
+    },
+  ]),
+];
