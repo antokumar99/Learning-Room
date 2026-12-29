@@ -1,4 +1,6 @@
 import type { Lesson, Subject } from "@/types/lesson";
+import { INDEXING_LESSON } from "./db/indexing";
+import { JOINS_LESSON } from "./db/joins";
 import { ARRAYS_LESSON } from "./dsa/arrays";
 import { GRAPHS_LESSON } from "./dsa/graphs";
 import { LINKED_LIST_LESSON } from "./dsa/linked-list";
@@ -26,6 +28,8 @@ export const LESSONS: readonly Lesson[] = [
   TRANSLATION_LESSON,
   PAGING_LESSON,
   DISK_LESSON,
+  INDEXING_LESSON,
+  JOINS_LESSON,
 ];
 
 const ready = (subjectId: string) =>
@@ -43,6 +47,17 @@ export const SUBJECTS: readonly Subject[] = [
     title: "Operating Systems",
     description: "How one computer shares its processor and memory between many programs.",
     topics: ready("os"),
+  },
+  {
+    id: "db",
+    title: "Database Systems",
+    description: "How data is stored, found and combined, and kept correct when many people use it at once.",
+    topics: [
+      ...ready("db"),
+      { id: "transactions", title: "Transactions", description: "All or nothing, even if the power fails.", available: false },
+      { id: "concurrency", title: "Concurrency control", description: "Locks, and what goes wrong without them.", available: false },
+      { id: "normalization", title: "Normalization", description: "Splitting tables so that each fact is stored once.", available: false },
+    ],
   },
 ];
 

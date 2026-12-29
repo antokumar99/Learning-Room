@@ -27,7 +27,7 @@ export default function SubjectsPage() {
         })}
       </ul>
       <p className="mt-6 max-w-prose text-muted">
-        Databases, networks and other subjects will follow.
+        Computer networks and other subjects will follow.
       </p>
     </>
   );

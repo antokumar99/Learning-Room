@@ -1,5 +1,7 @@
 import { GENERATORS } from "@/modules/generators";
 import type { Question } from "@/types/question";
+import { INDEXING_QUESTIONS } from "./db/indexing";
+import { JOINS_QUESTIONS } from "./db/joins";
 import { ARRAYS_QUESTIONS } from "./dsa/arrays";
 import { GRAPHS_QUESTIONS } from "./dsa/graphs";
 import { LINKED_LIST_QUESTIONS } from "./dsa/linked-list";
@@ -26,6 +28,8 @@ export const QUESTIONS: readonly Question[] = [
   ...TRANSLATION_QUESTIONS,
   ...PAGING_QUESTIONS,
   ...DISK_QUESTIONS,
+  ...INDEXING_QUESTIONS,
+  ...JOINS_QUESTIONS,
 ];
 
 const BY_ID = new Map(QUESTIONS.map((q) => [q.id, q]));

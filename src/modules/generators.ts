@@ -4,6 +4,7 @@ import { SEARCH_IDS } from "./dsa/searching/algorithms";
 import { generateSearchQuestion } from "./dsa/searching/generate-question";
 import { ALGORITHM_IDS } from "./dsa/sorting/algorithms";
 import { generateTraceQuestion } from "./dsa/sorting/generate-question";
+import { DB_DRAFTS } from "./db/generate-question";
 import { DSA_DRAFTS } from "./dsa/structures/generate-question";
 import { OS_DRAFTS } from "./os/generate-question";
 import { questionFromDraft, type Draft } from "./question-draft";
@@ -11,7 +12,7 @@ import { SIMULATOR_IDS, type SimulatorId } from "./simulators";
 
 type Generate = (seed: number) => Question;
 
-const DRAFTS: Record<SimulatorId, (random: () => number) => Draft> = { ...DSA_DRAFTS, ...OS_DRAFTS };
+const DRAFTS: Record<SimulatorId, (random: () => number) => Draft> = { ...DSA_DRAFTS, ...OS_DRAFTS, ...DB_DRAFTS };
 
 const topicOf = (variantId: string) => LESSONS.find((l) => l.variants.some((v) => v.id === variantId))?.topicId ?? "";
 
