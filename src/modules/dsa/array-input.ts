@@ -1,9 +1,8 @@
-export const MAX_LENGTH = 12;
 export const MAX_ABS = 99;
 
 export type ParsedArray = { ok: true; values: number[] } | { ok: false; error: string };
 
-export function parseArray(text: string): ParsedArray {
+export function parseArray(text: string, maxLength: number): ParsedArray {
   const trimmed = text.trim();
   if (trimmed === "") return { ok: true, values: [] };
   const tokens = trimmed.split(/\s*,\s*|\s+/);
@@ -19,8 +18,8 @@ export function parseArray(text: string): ParsedArray {
     }
     result.push(value === 0 ? 0 : value);
   }
-  if (result.length > MAX_LENGTH) {
-    return { ok: false, error: `That is ${result.length} values. Use at most ${MAX_LENGTH}.` };
+  if (result.length > maxLength) {
+    return { ok: false, error: `That is ${result.length} values. Use at most ${maxLength}.` };
   }
   return { ok: true, values: result };
 }
@@ -41,10 +40,7 @@ export function randomArray(length: number, random: () => number, min = 1, max =
   return Array.from({ length }, () => min + Math.floor(random() * (max - min + 1)));
 }
 
-export const PRESETS: readonly { label: string; values: readonly number[] }[] = [
-  { label: "Nearly sorted", values: [3, 8, 12, 20, 17, 25, 31] },
-  { label: "Reversed", values: [35, 30, 24, 18, 11, 6, 2] },
-  { label: "Already sorted", values: [4, 9, 15, 21, 28, 36] },
-  { label: "Duplicates", values: [7, 3, 7, 1, 3, 7] },
-  { label: "Negatives", values: [4, -7, 12, -3, 0, 9, -10] },
-];
+export interface ArrayPreset {
+  label: string;
+  values: readonly number[];
+}

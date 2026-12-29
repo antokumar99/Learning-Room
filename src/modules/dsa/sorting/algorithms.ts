@@ -1,6 +1,8 @@
 import type { Frame } from "@/engine/simulation/types";
 import { Recorder } from "./recorder";
 
+export const MAX_LENGTH = 12;
+
 export const ALGORITHM_IDS = ["bubble", "selection", "insertion", "merge"] as const;
 export type AlgorithmId = (typeof ALGORITHM_IDS)[number];
 

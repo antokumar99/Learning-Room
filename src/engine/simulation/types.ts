@@ -28,16 +28,22 @@ export interface Counters {
 /** A question a student can answer before seeing what the next step does. */
 export interface Prediction {
   prompt: string;
-  options: readonly [string, string];
-  answer: 0 | 1;
+  options: readonly string[];
+  /** Index into `options`. */
+  answer: number;
 }
 
-/** One complete, immutable snapshot. Renderers need nothing else. */
-export interface Frame {
-  op: OpKind;
+/** What every simulation step has, whatever it shows. Playback needs nothing else. */
+export interface Step {
   description: string;
   /** Index into the algorithm's pseudocode. */
   line: number;
+  prediction?: Prediction;
+}
+
+/** One complete, immutable snapshot of a sort. The renderer needs nothing else. */
+export interface Frame extends Step {
+  op: OpKind;
   /** 0 before the first pass. A pass is one outer iteration, or one merge. */
   pass: number;
   main: readonly Slot[];
@@ -54,5 +60,4 @@ export interface Frame {
   /** In final position. */
   sorted: readonly number[];
   counters: Counters;
-  prediction?: Prediction;
 }

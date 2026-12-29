@@ -1,6 +1,6 @@
 import { questionSchema, type Question } from "@/types/question";
 import { arrayAfterPass, finalFrame, simulate, values, type AlgorithmId } from "./algorithms";
-import { randomArray, seededRandom } from "./input";
+import { randomArray, seededRandom } from "../array-input";
 
 const same = (a: readonly number[], b: readonly number[]) => a.every((v, i) => v === b[i]);
 

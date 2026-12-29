@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState } from "react";
-import type { Frame } from "./types";
+import type { Step } from "./types";
 
 export const SPEEDS = [0.5, 1, 2, 4] as const;
 const BASE_DELAY_MS = 1100;
@@ -14,8 +14,8 @@ interface Options {
   onFinish: () => void;
 }
 
-/** Playback for any list of frames. Mount it with a new `key` when the frames change. */
-export function usePlayer(frames: readonly Frame[], { active, predict, onFinish }: Options) {
+/** Playback for any list of steps. Mount it with a new `key` when the frames change. */
+export function usePlayer<S extends Step>(frames: readonly S[], { active, predict, onFinish }: Options) {
   const [index, setIndex] = useState(0);
   const [wantsPlay, setWantsPlay] = useState(false);
   const [speed, setSpeed] = useState<number>(1);
@@ -84,4 +84,4 @@ export function usePlayer(frames: readonly Frame[], { active, predict, onFinish 
   };
 }
 
-export type Player = ReturnType<typeof usePlayer>;
+export type Player = ReturnType<typeof usePlayer<Step>>;

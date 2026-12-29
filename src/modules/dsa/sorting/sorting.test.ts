@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ALGORITHM_IDS, PSEUDOCODE, arrayAfterPass, finalFrame, simulate, values } from "./algorithms";
-import { MAX_LENGTH, PRESETS, parseArray, randomArray, seededRandom } from "./input";
+import { ALGORITHM_IDS, MAX_LENGTH, PSEUDOCODE, arrayAfterPass, finalFrame, simulate, values } from "./algorithms";
+import { parseArray, randomArray, seededRandom } from "../array-input";
+import { PRESETS } from "./presets";
 
 const trusted = (input: readonly number[]) => [...input].sort((a, b) => a - b);
 
@@ -120,9 +121,9 @@ describe("parseArray", () => {
     ["5, 3,8", [5, 3, 8]],
     ["5 3  8", [5, 3, 8]],
     ["-4, +2, -0", [-4, 2, 0]],
-  ])("accepts %j", (text, expected) => expect(parseArray(text)).toEqual({ ok: true, values: expected }));
+  ])("accepts %j", (text, expected) => expect(parseArray(text, 12)).toEqual({ ok: true, values: expected }));
 
   it.each(["1,,2", "1,", "a", "1.5", "100", "1e1", Array(13).fill(1).join(",")])("rejects %j", (text) =>
-    expect(parseArray(text).ok).toBe(false),
+    expect(parseArray(text, 12).ok).toBe(false),
   );
 });
