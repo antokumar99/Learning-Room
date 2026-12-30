@@ -7,8 +7,11 @@ import { SEARCHING_QUESTIONS } from "./dsa/searching-questions";
 import { SORTING_QUESTIONS } from "./dsa/sorting-questions";
 import { STACK_QUEUE_QUESTIONS } from "./dsa/stack-queue";
 import { TREES_QUESTIONS } from "./dsa/trees";
+import { DEADLOCK_QUESTIONS } from "./os/deadlock";
+import { DISK_QUESTIONS } from "./os/disk";
 import { PAGING_QUESTIONS } from "./os/paging";
 import { SCHEDULING_QUESTIONS } from "./os/scheduling";
+import { TRANSLATION_QUESTIONS } from "./os/translation";
 
 export const QUESTIONS: readonly Question[] = [
   ...ARRAYS_QUESTIONS,
@@ -19,7 +22,10 @@ export const QUESTIONS: readonly Question[] = [
   ...TREES_QUESTIONS,
   ...GRAPHS_QUESTIONS,
   ...SCHEDULING_QUESTIONS,
+  ...DEADLOCK_QUESTIONS,
+  ...TRANSLATION_QUESTIONS,
   ...PAGING_QUESTIONS,
+  ...DISK_QUESTIONS,
 ];
 
 const BY_ID = new Map(QUESTIONS.map((q) => [q.id, q]));

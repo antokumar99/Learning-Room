@@ -1,0 +1,347 @@
+import type { Lesson } from "@/types/lesson";
+import type { Question } from "@/types/question";
+import { bank } from "../question-bank";
+import { OSC } from "./scheduling";
+
+const facts = (next: string, starvation: string, strength: string) =>
+  [
+    ["Serves next", next],
+    ["Starvation", starvation],
+    ["Main strength", strength],
+  ] as const;
+
+export const DISK_LESSON: Lesson = {
+  topicId: "disk-scheduling",
+  subjectId: "os",
+  title: "Disk scheduling",
+  description: "In which order to serve requests, so that the disk's arm moves less.",
+  objectives: [
+    "Draw the path of the head for a list of requests",
+    "Work out the total movement for each method",
+    "Compare speed with fairness",
+  ],
+  prerequisites: ["CPU scheduling"],
+  visualization: "structure",
+  requiredAccuracy: 0.7,
+  variants: [
+    {
+      id: "disk-fcfs",
+      title: "Disk FCFS",
+      idea: "Serve the requests in the order they arrived.",
+      theory: [
+        "A hard disk stores data on spinning plates, in rings called cylinders. To read a ring, an arm has to move the head there. Moving the arm is called a seek, and it is one of the slowest things a computer does.",
+        "Several requests are often waiting at once. The order in which they are served does not change the work itself, but it changes how far the head travels.",
+        "First come, first served ignores where the requests are. It is fair, but the head may swing from one side to the other again and again.",
+        "Solid state drives have no arm, so these methods matter only for hard disks.",
+      ],
+      example: {
+        input: "head at 50, requests 80, 20, 70",
+        steps: ["From 50 to 80 is 30 cylinders.", "From 80 to 20 is 60, and from 20 to 70 is 50.", "The total is 30 + 60 + 50 = 140."],
+      },
+      facts: facts("The oldest", "No", "Fair and simple"),
+      commonMistakes: [
+        "Sorting the requests first.",
+        "Forgetting the way from the starting position to the first request.",
+        "Adding up the cylinder numbers instead of the distances.",
+      ],
+      summary: "Fair, but it wastes a lot of movement.",
+      references: [OSC("section 11.2")],
+    },
+    {
+      id: "sstf",
+      title: "SSTF",
+      idea: "Always serve the nearest request next.",
+      theory: [
+        "SSTF stands for shortest seek time first. After every request, it looks for the one nearest to where the head is now.",
+        "That saves a great deal of movement compared with first come, first served. It is not always the best possible order, though. A short step now can lead to a long way back later.",
+        "It has the same weakness as shortest job first. If new requests keep arriving near the head, a request far away may wait forever.",
+      ],
+      example: {
+        input: "head at 50, requests 80, 20, 70",
+        steps: ["The nearest to 50 is 70, 20 cylinders away.", "From 70 the nearest is 80, 10 away. Then 20 is left, 60 away.", "The total is 20 + 10 + 60 = 90."],
+      },
+      facts: facts("The nearest", "Possible", "Little movement"),
+      commonMistakes: [
+        "Measuring every distance from the starting position. The head has moved in the meantime.",
+        "Believing that it always gives the least total movement.",
+        "Overlooking that distant requests may starve.",
+      ],
+      summary: "Little movement, but not fair to requests at the edges.",
+      references: [OSC("section 11.2")],
+    },
+    {
+      id: "scan",
+      title: "SCAN",
+      idea: "Move in one direction, serve everything on the way, then turn round.",
+      theory: [
+        "SCAN is also called the elevator algorithm. The head keeps going in one direction and serves each request it passes. At the edge it turns and does the same on the way back.",
+        "No request waits forever, because the head comes past every cylinder on each sweep.",
+        "In the plain version shown here, the head goes on to the edge of the disk even if the last request comes earlier. It does so only if there are requests left on the other side. A variant called LOOK turns round at the last request instead.",
+        "Requests near the edge that has just been left have to wait longest, for almost two full sweeps.",
+      ],
+      example: {
+        input: "head at 50 moving up, requests 80, 20, 70, cylinders 0 to 199",
+        steps: ["Going up, serve 70 and 80.", "20 is still left, so go on to the edge at 199 and turn.", "Go down to 20. The total is 149 + 179 = 328."],
+      },
+      facts: facts("The next in this direction", "No", "Steady and fair"),
+      commonMistakes: [
+        "Turning at the last request. That is LOOK.",
+        "Forgetting to ask in which direction the head starts.",
+        "Serving a request behind the head before it has turned.",
+      ],
+      summary: "Works like a lift: all the way up, then all the way down.",
+      references: [OSC("section 11.2")],
+    },
+    {
+      id: "c-scan",
+      title: "C-SCAN",
+      idea: "Sweep in one direction only, then jump back to the start.",
+      theory: [
+        "After a SCAN sweep, the requests nearest to the edge are the newest, because the head has only just been there. The ones that have waited longest are at the other end.",
+        "C-SCAN, or circular SCAN, goes straight to them. When the head reaches the last cylinder, it returns to cylinder 0 without serving anything on the way, and starts again.",
+        "The head travels further, but the waiting times are more even. The way back is counted in the total here, as in most exercises. Some books leave it out.",
+      ],
+      example: {
+        input: "head at 50 moving up, requests 80, 20, 70, cylinders 0 to 199",
+        steps: ["Going up, serve 70 and 80, then go on to 199.", "Jump back to 0, which is 199 cylinders.", "Go up to 20. The total is 149 + 199 + 20 = 368."],
+      },
+      facts: facts("The next one up", "No", "Even waiting times"),
+      commonMistakes: [
+        "Serving requests on the way back.",
+        "Leaving out the jump when the exercise wants it counted.",
+        "Mixing it up with SCAN, which serves requests in both directions.",
+      ],
+      summary: "One direction only. More movement, but everyone waits about equally long.",
+      references: [OSC("section 11.2")],
+    },
+  ],
+};
+
+const CLASSIC = "A disk has cylinders 0 to 199. The head is at 53, and requests arrived for 98, 183, 37, 122, 14, 124, 65, 67.";
+
+export const DISK_QUESTIONS: readonly Question[] = [
+  ...bank("disk-scheduling", "disk-fcfs", [
+    {
+      id: "disk-fcfs-small",
+      type: "numeric",
+      difficulty: "easy",
+      text: "The head is at cylinder 50. Requests for 80 and then 20 are served in that order. How many cylinders does the head move?",
+      correct: 90,
+      hints: ["Add the distance from 50 to 80 and the distance from 80 to 20."],
+      explanation: "30 + 60 = 90.",
+      mistakes: [
+        { answer: 60, why: "Add the way from the starting position, 50, to the first request." },
+        { answer: 100, why: "Add up the distances, not the cylinder numbers." },
+      ],
+    },
+    {
+      id: "disk-fcfs-classic",
+      type: "numeric",
+      difficulty: "medium",
+      text: `${CLASSIC} How many cylinders does the head move with first come, first served?`,
+      correct: 640,
+      hints: ["The first two moves are 53 to 98 and 98 to 183.", "45 + 85 + 146 + ..."],
+      explanation: "45 + 85 + 146 + 85 + 108 + 110 + 59 + 2 = 640.",
+      mistakes: [
+        { answer: 236, why: "That is SSTF, or SCAN going down first. Here the order of arrival counts." },
+        { answer: 595, why: "Add the first move, from 53 to 98." },
+      ],
+    },
+    {
+      id: "disk-seek",
+      type: "text",
+      difficulty: "easy",
+      text: "What is the movement of the arm to another cylinder called?",
+      accepted: ["seek", "a seek", "seeking", "disk seek", "seek operation"],
+      hints: ["The time it takes is called ... time."],
+      explanation: "A seek. Shorter seeks are the whole point of disk scheduling.",
+      mistakes: [{ answer: "rotation", why: "The rotation brings the right part of the ring under the head. The arm is not involved." }],
+    },
+    {
+      id: "disk-ssd",
+      type: "boolean",
+      difficulty: "medium",
+      text: "Choosing the order of requests to shorten the movement of the arm also helps on a solid state drive.",
+      correct: false,
+      hints: ["Does a solid state drive have an arm?"],
+      explanation: "It has no moving parts, so every place can be reached equally quickly.",
+      mistakes: [{ answer: true, why: "A solid state drive has no arm, so there is no movement to save." }],
+    },
+  ]),
+  ...bank("disk-scheduling", "sstf", [
+    {
+      id: "sstf-order",
+      type: "sequence",
+      difficulty: "medium",
+      text: `${CLASSIC} In which order does SSTF serve them?`,
+      correct: [65, 67, 37, 14, 98, 122, 124, 183],
+      hints: ["From 53, the nearest is 65. Then look again from there.", "From 67, compare 37 and 98."],
+      explanation: "From 67, 37 is 30 away and 98 is 31 away. So the head goes down first, and then all the way up.",
+      mistakes: [
+        { answer: [65, 67, 98, 122, 124, 183, 37, 14], why: "From 67, 37 is 30 away and 98 is 31 away, so 37 comes first." },
+        { answer: [65, 37, 67, 14, 98, 122, 124, 183], why: "After 65, 67 is only 2 away. Measure from where the head is now." },
+        { answer: [98, 183, 37, 122, 14, 124, 65, 67], why: "That is the order of arrival." },
+      ],
+    },
+    {
+      id: "sstf-total",
+      type: "numeric",
+      difficulty: "medium",
+      text: "SSTF starts with the head at 50 and requests for 80, 20 and 70. How many cylinders does the head move?",
+      correct: 90,
+      hints: ["The order is 70, 80, 20."],
+      explanation: "20 + 10 + 60 = 90.",
+      mistakes: [
+        { answer: 140, why: "That is first come, first served." },
+        { answer: 30, why: "That stops at 80. The request for 20 is still waiting." },
+      ],
+    },
+    {
+      id: "sstf-best",
+      type: "boolean",
+      difficulty: "hard",
+      text: "SSTF always gives the smallest possible total movement.",
+      correct: false,
+      hints: ["Try the head at 10 with requests for 12, 7 and 20."],
+      explanation: "With the head at 10 and requests for 12, 7 and 20, SSTF moves 2 + 5 + 13 = 20. Going to 7 first takes only 3 + 13 = 16.",
+      mistakes: [{ answer: true, why: "It takes the best single step each time, but a short step can lead to a long way back later." }],
+    },
+    {
+      id: "sstf-starvation",
+      type: "mcq",
+      difficulty: "easy",
+      text: "Which request may starve with SSTF?",
+      options: [
+        { id: "a", text: "The one that arrived first" },
+        { id: "b", text: "The nearest one" },
+        { id: "c", text: "The one with the highest cylinder number" },
+        { id: "d", text: "One far from the head, while new ones keep arriving nearby" },
+      ],
+      correct: "d",
+      hints: ["Which request is always passed over?"],
+      explanation: "There is always something nearer, so its turn never comes.",
+      mistakes: [
+        { answer: "a", why: "The time of arrival plays no part, unless two are equally near." },
+        { answer: "b", why: "The nearest one is served next." },
+        { answer: "c", why: "The number itself does not matter, only the distance from the head." },
+      ],
+    },
+  ]),
+  ...bank("disk-scheduling", "scan", [
+    {
+      id: "scan-down",
+      type: "numeric",
+      difficulty: "medium",
+      text: `${CLASSIC} SCAN is used, and the head first moves down. How many cylinders does it move?`,
+      correct: 236,
+      hints: ["The head goes down to 0, then up to the highest request.", "53 + 183"],
+      explanation: "53 cylinders down to 0, then 183 up to the last request.",
+      mistakes: [
+        { answer: 208, why: "That turns round at 14, which is LOOK. SCAN goes on to 0." },
+        { answer: 252, why: "After the last request, at 183, the head can stop." },
+        { answer: 640, why: "That is first come, first served." },
+      ],
+    },
+    {
+      id: "scan-up",
+      type: "numeric",
+      difficulty: "medium",
+      text: "Cylinders go from 0 to 199. The head is at 50 and moves up. Requests for 80 and 20 are waiting. How many cylinders does it move with SCAN?",
+      correct: 328,
+      hints: ["After 80, a request is still left below. So where does the head turn?"],
+      explanation: "From 50 up to 199 is 149, and from 199 down to 20 is 179.",
+      mistakes: [
+        { answer: 90, why: "That turns round at 80, which is LOOK. SCAN goes on to the edge." },
+        { answer: 348, why: "The head can stop at 20, the last request." },
+      ],
+    },
+    {
+      id: "scan-name",
+      type: "mcq",
+      difficulty: "easy",
+      text: "What everyday thing does SCAN work like?",
+      options: [
+        { id: "a", text: "A queue at a till" },
+        { id: "b", text: "A stack of plates" },
+        { id: "c", text: "A lift that finishes going up before it goes down" },
+        { id: "d", text: "A taxi that takes the nearest passenger" },
+      ],
+      correct: "c",
+      hints: ["It keeps its direction as long as it can."],
+      explanation: "That is why it is also called the elevator algorithm.",
+      mistakes: [
+        { answer: "a", why: "That is first come, first served." },
+        { answer: "b", why: "In a stack, the latest one comes first. SCAN goes by position." },
+        { answer: "d", why: "That is SSTF." },
+      ],
+    },
+    {
+      id: "scan-fair",
+      type: "boolean",
+      difficulty: "easy",
+      text: "With SCAN, every request is served after at most two sweeps across the disk, provided the head never stays in one place.",
+      correct: true,
+      hints: ["How often does the head pass each cylinder?"],
+      explanation: "The head passes every cylinder on each sweep, so no request can be passed over again and again.",
+      mistakes: [{ answer: false, why: "One sweep may just have missed it, but the next one comes past it." }],
+    },
+  ]),
+  ...bank("disk-scheduling", "c-scan", [
+    {
+      id: "cscan-total",
+      type: "numeric",
+      difficulty: "hard",
+      text: `${CLASSIC} C-SCAN moves up, and the jump back counts. How many cylinders does the head move?`,
+      correct: 382,
+      hints: ["Up to 199, back to 0, then up to the highest request below 53.", "146 + 199 + 37"],
+      explanation: "146 up to the edge, 199 back to 0, and 37 up to the last request.",
+      mistakes: [
+        { answer: 183, why: "The jump from 199 back to 0 counts here. Add 199." },
+        { answer: 331, why: "That is SCAN, which serves 37 and 14 on the way down." },
+      ],
+    },
+    {
+      id: "cscan-order",
+      type: "sequence",
+      difficulty: "medium",
+      text: `${CLASSIC} C-SCAN moves up. In which order are the requests served?`,
+      correct: [65, 67, 98, 122, 124, 183, 14, 37],
+      hints: ["First everything above 53, in order.", "After the jump, the head moves up from 0."],
+      explanation: "After 183 the head goes to the edge, jumps to 0, and meets 14 before 37.",
+      mistakes: [
+        { answer: [65, 67, 98, 122, 124, 183, 37, 14], why: "That is SCAN, which comes back down. After the jump to 0, C-SCAN meets 14 first." },
+        { answer: [14, 37, 65, 67, 98, 122, 124, 183], why: "The head starts at 53, not at 0." },
+      ],
+    },
+    {
+      id: "cscan-why",
+      type: "mcq",
+      difficulty: "medium",
+      text: "Why does C-SCAN jump back instead of serving requests on the way?",
+      options: [
+        { id: "a", text: "It makes the head move less" },
+        { id: "b", text: "It makes waiting times more even" },
+        { id: "c", text: "The head cannot read while moving down" },
+        { id: "d", text: "It is easier to program" },
+      ],
+      correct: "b",
+      hints: ["Which requests have waited longest when the head reaches the edge?"],
+      explanation: "The requests at the far end have waited longest, so the head goes to them first.",
+      mistakes: [
+        { answer: "a", why: "It usually moves more, because of the jump back." },
+        { answer: "c", why: "It can. SCAN does exactly that." },
+        { answer: "d", why: "Both are about equally simple. The reason is fairness." },
+      ],
+    },
+    {
+      id: "cscan-back",
+      type: "boolean",
+      difficulty: "easy",
+      text: "C-SCAN serves requests while the head returns to cylinder 0.",
+      correct: false,
+      hints: ["In how many directions does it work?"],
+      explanation: "It serves requests in one direction only. That is the difference from SCAN.",
+      mistakes: [{ answer: true, why: "That is SCAN. C-SCAN passes over them and serves them on the way up." }],
+    },
+  ]),
+];

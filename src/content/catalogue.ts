@@ -6,8 +6,11 @@ import { SEARCHING_LESSON } from "./dsa/searching";
 import { SORTING_LESSON } from "./dsa/sorting";
 import { STACK_QUEUE_LESSON } from "./dsa/stack-queue";
 import { TREES_LESSON } from "./dsa/trees";
+import { DEADLOCK_LESSON } from "./os/deadlock";
+import { DISK_LESSON } from "./os/disk";
 import { PAGING_LESSON } from "./os/paging";
 import { SCHEDULING_LESSON } from "./os/scheduling";
+import { TRANSLATION_LESSON } from "./os/translation";
 
 /** In the order students are guided through them. */
 export const LESSONS: readonly Lesson[] = [
@@ -19,7 +22,10 @@ export const LESSONS: readonly Lesson[] = [
   TREES_LESSON,
   GRAPHS_LESSON,
   SCHEDULING_LESSON,
+  DEADLOCK_LESSON,
+  TRANSLATION_LESSON,
   PAGING_LESSON,
+  DISK_LESSON,
 ];
 
 const ready = (subjectId: string) =>
@@ -36,12 +42,7 @@ export const SUBJECTS: readonly Subject[] = [
     id: "os",
     title: "Operating Systems",
     description: "How one computer shares its processor and memory between many programs.",
-    topics: [
-      ...ready("os"),
-      { id: "deadlock", title: "Deadlock", description: "Processes that wait for each other forever.", available: false },
-      { id: "paging", title: "Paging and address translation", description: "From virtual addresses to places in memory.", available: false },
-      { id: "disk-scheduling", title: "Disk scheduling", description: "The order in which disk requests are served.", available: false },
-    ],
+    topics: ready("os"),
   },
 ];
 
