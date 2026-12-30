@@ -13,6 +13,8 @@ Subject: Data Structures and Algorithms, complete with seven topics and 21 lesso
 stack and queue, linked lists, binary search trees and graph traversal.
 Subject: Operating Systems, complete with five topics and 16 lessons: CPU scheduling, deadlock, address translation,
 page replacement and disk scheduling.
+Subject: Database Systems, started with indexing and joins (7 lessons). Transactions, concurrency control and
+normalization are listed as planned.
 Other subjects follow the same pattern and are not started.
 
 ## Learning flow

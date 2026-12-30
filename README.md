@@ -18,6 +18,11 @@ Learn computer science by running it. **Data Structures and Algorithms** has sev
 - **Page replacement:** FIFO, LRU, optimal
 - **Disk scheduling:** FCFS, SSTF, SCAN, C-SCAN
 
+**Database Systems** has two so far:
+
+- **Indexes and B+ trees:** table scan, search, insertion, range query
+- **Join algorithms:** nested loop, hash, sort-merge
+
 ## Run it
 
 Needs Node.js 22 or newer.
@@ -86,7 +91,7 @@ npm run test:e2e
 |---|---|
 | `src/content` | Lessons and the question bank, as plain data |
 | `src/modules/dsa/sorting`, `searching` | These two topics each have their own drawing and form |
-| `src/modules/dsa/structures`, `src/modules/os` | All other topics, one engine each |
+| `src/modules/dsa/structures`, `src/modules/os`, `src/modules/db` | All other topics, one engine each |
 | `src/modules/simulator.ts`, `simulators.ts` | The form and drawing those topics share, and the list of them |
 | `src/modules/generators.ts` | Finds the practice question generator for a lesson part |
 | `src/components/learning` | The learning room, and the simulator layout every topic shares |
