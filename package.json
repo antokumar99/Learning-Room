@@ -2,6 +2,9 @@
   "name": "cse-learning-room",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -13,9 +16,11 @@
     "db": "node scripts/db.mjs",
     "db:install": "node scripts/db-install.mjs",
     "db:check": "node scripts/db-check.mjs",
-    "admin": "node scripts/admin.mjs"
+    "admin": "node scripts/admin.mjs",
+    "host:env": "node scripts/host-env.mjs"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.9",
     "better-auth": "1.7",
     "mongodb": "^7.10.1",
     "next": "^16.5.3",

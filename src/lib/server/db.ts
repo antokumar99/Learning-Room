@@ -1,4 +1,5 @@
 import "server-only";
+import { attachDatabasePool } from "@vercel/functions";
 import { MongoClient, ObjectId, type Db } from "mongodb";
 
 /** Accounts need configuration that has not been provided. Guests are unaffected. */
@@ -8,6 +9,14 @@ export function requireEnv(name: string): string {
   const value = process.env[name];
   if (!value) throw new NotConfiguredError(`${name} is not set. See .env.example.`);
   return value;
+}
+
+/** The address students open. On Vercel's live site it is known without being set. */
+export function siteUrl(): string {
+  const { BETTER_AUTH_URL, VERCEL_ENV, VERCEL_PROJECT_PRODUCTION_URL } = process.env;
+  // Not for previews: they have other addresses, and must not work on real accounts.
+  if (!BETTER_AUTH_URL && VERCEL_ENV === "production" && VERCEL_PROJECT_PRODUCTION_URL) return `https://${VERCEL_PROJECT_PRODUCTION_URL}`;
+  return requireEnv("BETTER_AUTH_URL");
 }
 
 /** Better Auth stores ids as ObjectIds. The app's own collections use the same id as a string. */
@@ -113,7 +122,9 @@ export function getClient(): Promise<MongoClient> {
 }
 
 async function connect(): Promise<MongoClient> {
-  const client = new MongoClient(requireEnv("MONGODB_URI"), { serverSelectionTimeoutMS: 5000 });
+  const client = new MongoClient(requireEnv("MONGODB_URI"), { serverSelectionTimeoutMS: 5000, maxPoolSize: 10, maxIdleTimeMS: 60_000 });
+  // Lets Vercel close idle connections before it pauses the server. Does nothing elsewhere.
+  attachDatabasePool(client);
   try {
     await client.connect();
     await createIndexes(client.db());

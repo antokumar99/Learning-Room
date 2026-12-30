@@ -15,7 +15,7 @@ import { lessonStatus } from "@/lib/progress";
 import { startMongo } from "../../../scripts/mongo.mjs";
 import { allStudents, assignmentResults, auditLog, listPeople, needsReview, overview, questionStats, summarise } from "./analytics";
 import { toCsv } from "./csv";
-import { closeDb, getDb, userKey } from "./db";
+import { closeDb, getDb, siteUrl, userKey } from "./db";
 import { listReports, openReports } from "./reports";
 import { readProgress, saveSync } from "./progress-repo";
 
@@ -322,5 +322,18 @@ describe("reports", () => {
     expect(statuses.filter((s) => s === 200)).toHaveLength(10);
     expect(statuses.at(-1)).toBe(429);
     expect((await report("", wrong, "10.0.0.2")).status).toBe(200);
+  });
+});
+
+describe("the site's address", () => {
+  it("is found on the live site only, and an explicit setting wins", () => {
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "room.example.app");
+    vi.stubEnv("VERCEL_ENV", "production");
+    expect(siteUrl()).toBe(BASE);
+    vi.stubEnv("BETTER_AUTH_URL", "");
+    expect(siteUrl()).toBe("https://room.example.app");
+    vi.stubEnv("VERCEL_ENV", "preview");
+    expect(() => siteUrl()).toThrow("BETTER_AUTH_URL");
+    vi.stubEnv("BETTER_AUTH_URL", BASE);
   });
 });

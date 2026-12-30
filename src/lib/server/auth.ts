@@ -5,7 +5,7 @@ import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { MAX_PASSWORD, MIN_PASSWORD } from "@/lib/auth-errors";
-import { getClient, requireEnv, userKey, type UserDoc } from "./db";
+import { getClient, requireEnv, siteUrl, userKey, type UserDoc } from "./db";
 import { getMailer } from "./email";
 import { withinLimit } from "./rate-limit";
 
@@ -24,7 +24,7 @@ function inBackground(task: Promise<unknown>) {
 
 function createAuth(client: MongoClient) {
   const db = client.db();
-  const baseURL = requireEnv("BETTER_AUTH_URL");
+  const baseURL = siteUrl();
   const send = getMailer();
 
   const sendResetPassword = async ({ user, token }: { user: { id: string; email: string }; token: string }) => {
