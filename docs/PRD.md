@@ -11,8 +11,8 @@ Coding practice is out of scope.
 ## Scope
 Subject: Data Structures and Algorithms, complete with seven topics and 21 lessons: arrays, binary search, sorting,
 stack and queue, linked lists, binary search trees and graph traversal.
-Subject: Operating Systems, started with CPU scheduling and page replacement (7 lessons). Deadlock, address translation
-and disk scheduling are listed as planned.
+Subject: Operating Systems, complete with five topics and 16 lessons: CPU scheduling, deadlock, address translation,
+page replacement and disk scheduling.
 Other subjects follow the same pattern and are not started.
 
 ## Learning flow

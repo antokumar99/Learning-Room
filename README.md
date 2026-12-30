@@ -10,10 +10,13 @@ Learn computer science by running it. **Data Structures and Algorithms** has sev
 - **Binary search trees:** search, insertion, removal, in-order traversal
 - **Graph traversal:** breadth-first and depth-first search
 
-**Operating Systems** has two so far:
+**Operating Systems** has five:
 
 - **CPU scheduling:** first come first served, shortest job first, shortest remaining time, round robin
+- **Deadlock:** detection in a resource graph, the banker's algorithm
+- **Address translation:** page table, TLB, two-level page table
 - **Page replacement:** FIFO, LRU, optimal
+- **Disk scheduling:** FCFS, SSTF, SCAN, C-SCAN
 
 ## Run it
 
