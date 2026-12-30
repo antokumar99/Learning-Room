@@ -20,7 +20,7 @@ Learn computer science by running it. **Data Structures and Algorithms** has sev
 
 ## Run it
 
-Needs Node.js 20.11 or newer.
+Needs Node.js 22 or newer.
 
 ```
 npm install
@@ -50,7 +50,21 @@ npm run admin -- name@example.com
 Add `--remove` to take the role away. After that, administrators can appoint others under Admin > Accounts.
 There is deliberately no "admin email" setting: sign-up does not prove who owns an address, so anyone could claim it.
 
-In production, set the same variables on the host, with an `https` address for `BETTER_AUTH_URL`.
+## Put it online
+
+These steps are for Vercel, which finds everything else out by itself.
+
+1. In MongoDB Atlas, open Network Access and allow access from anywhere (`0.0.0.0/0`). Vercel has no fixed address, so
+   the database password is what protects your data. Make it long and random.
+2. Run `npm run host:env`. It writes `.env.vercel`, which Git ignores.
+3. Import the GitHub repository on Vercel. Before deploying, import `.env.vercel` under Environment Variables, for
+   **Production** only, so that test versions of the site never touch real accounts.
+4. Deploy, then sign up on the live site and try a password reset.
+
+Every push to `main` then updates the live site. `vercel.json` runs it in Mumbai, next to the database. Change `regions`
+if your database is elsewhere.
+
+On another host, set the variables from `.env.example`, with an `https` address for `BETTER_AUTH_URL`.
 Sign-in limits are counted per IP address, so the host must pass the visitor's address in `x-forwarded-for`.
 
 ## Check it
