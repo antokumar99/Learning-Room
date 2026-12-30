@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { LESSONS } from "@/content/catalogue";
 import { QUESTIONS } from "@/content/lookup";
 import { correctAnswerText, evaluate } from "@/engine/evaluation/evaluate";
 import { seededRandom } from "../dsa/array-input";
@@ -182,7 +181,7 @@ describe("question bank", () => {
     "optimal-faults": faults("optimal", BELADY, 3),
     "optimal-victim": victim("optimal", [1, 2, 3, 4, 2, 1, 2, 3, 1], 3),
   };
-  const topics = LESSONS.filter((l) => l.subjectId === "os").map((l) => l.topicId);
+  const topics = ["cpu-scheduling", "page-replacement"];
   const mine = QUESTIONS.filter((q) => topics.includes(q.topicId));
 
   it("has every computed answer confirmed by the simulation engine", () => {
